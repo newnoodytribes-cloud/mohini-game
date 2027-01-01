@@ -35,7 +35,10 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
         current = groups.walk; currentName = "idle"; return;
       }
       if (currentName === name && current === next) {
-        next.speedRatio = speed; return;
+        // Babylon start() is a no-op on an already-started (paused)
+        // group; play() restarts it. Never leave walk/run paused.
+        if (!next.isPlaying) next.play(loop);
+        next.speedRatio = speed; setWeight(next, 1); return;
       }
       for (const g of Object.values(groups)) {
         if (g !== next && g !== current) g.stop();
@@ -43,14 +46,20 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
       fading = current && current !== next ? current : null;
       current = next; currentName = name;
       blendT = 0; blendDur = Math.max(blend, 0.01);
-      next.speedRatio = speed; next.start(loop); setWeight(next, 0);
+      // idle->walk reuses the paused walking group: start() would be a
+      // no-op and legs would never swing. play() resumes a paused group
+      // (and stop+starts a stopped one).
+      next.play(loop); next.speedRatio = speed;
       if (!fading) { setWeight(next, 1); blendT = 1; }
+      else setWeight(next, 0);
     },
     /** Current logical animation name or null. */
     current() { return currentName; },
     /** Scale current clip speed (foot-slide matching). */
     setSpeed(s) {
-      if (current && currentName !== "idle") current.speedRatio = s;
+      if (!current || currentName === "idle") return;
+      if (!current.isPlaying) current.play(true); // resume safety net
+      current.speedRatio = Math.max(0.1, s);
     },
     /** Advance crossfade + idle breathing bob. */
     update(dt) {

@@ -93,9 +93,9 @@ export function createPlayer(scene, canvas, shadows) {
     look, setSpeedScale(v) { speedScale = Math.max(0.3, Math.min(1, v)); },
     /** Reset to spawn + snap camera above ground (menu backdrop / new game). */
     resetSpawn() { pos.set(0, 0, 16); yaw = Math.PI; pitch = 0.28; facing = Math.PI;
-      speedNow = 0; speedScale = 1;
+      speedNow = 0; speedScale = 1; anim = "idle";
       if (npc) { npc.root.position.set(pos.x, baseY, pos.z);
-        npc.root.rotationQuaternion = null; npc.root.rotation.y = facing; }
+        npc.root.rotationQuaternion = null; npc.root.rotation.y = facing; npc.play("idle", { blend: 0.01 }); }
       placeCamera(true); },
     snapCamera() { placeCamera(true); },
     idleUpdate(dt) { npc?.update(dt); placeCamera(false, dt); },
