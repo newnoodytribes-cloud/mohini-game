@@ -1,4 +1,4 @@
-import { MeshBuilder, TransformNode, PointLight, Color3, Matrix, Quaternion, Vector3, SceneLoader, StandardMaterial, DynamicTexture, Mesh } from "@babylonjs/core";
+import { MeshBuilder, TransformNode, PointLight, SpotLight, Color3, Matrix, Quaternion, Vector3, SceneLoader, StandardMaterial, DynamicTexture, Mesh } from "@babylonjs/core";
 import { loadProp } from "../engine/sceneLoader.js";
 /** Stylized trees by tsaryk (itch.io, LOD1 GLBs, thin-instanced,
  * night-tinted) + Poly Haven CC0 grass, bus stop, shrine, lamps.
@@ -14,7 +14,7 @@ export function buildProps(scene,M,mat,shadows){
   }
   // tsaryk stylized trees are already 10-14m tall: scale ~0.75-1.15.
   const foliageMat=new StandardMaterial("foliage",scene);
-  foliageMat.diffuseColor=new Color3(0.15,0.33,0.25); // deep teal-green, no pale cone look foliageMat.specularColor=new Color3(0,0,0);
+  foliageMat.diffuseColor=new Color3(0.05,0.22,0.20); // deep teal-green, no pale cone look foliageMat.specularColor=new Color3(0,0,0);
   foliageMat.emissiveColor=new Color3(0,0,0); foliageMat.ambientColor=new Color3(0,0,0);
   foliageMat.backFaceCulling=false;
   const treeFiles=["stylized_tree0.glb","stylized_tree2.glb","stylized_tree3.glb"];
@@ -124,8 +124,8 @@ export function buildProps(scene,M,mat,shadows){
   bench.position.y=0.55; bench.material=M.wood; bench.parent=g;
   const sign=MeshBuilder.CreateBox("sign",{width:0.7,height:0.95,depth:0.05},scene);
   sign.position.set(2.4,1.7,0); sign.material=mat("sign",[0.10,0.22,0.45]); sign.parent=g;
-  const bsLight=new PointLight("busStopLight",new Vector3(3.9,2.3,11),scene);
-  bsLight.diffuse=new Color3(1,0.62,0.26); bsLight.intensity=5.5; bsLight.range=9;
+  const bsLight=new SpotLight("busStopLight",new Vector3(3.9,2.6,11),new Vector3(0,-1,0),Math.PI/5,2,scene);
+  bsLight.diffuse=new Color3(1,0.68,0.38); bsLight.intensity=14; bsLight.range=10;
   const sh=new TransformNode("shrine",scene); sh.position.set(-4.5,0,7.5); sh.scaling.setAll(1.35); sh.rotation.y=0.55;
   [[1.6,0.18],[1.25,0.5],[0.95,0.82]].forEach(([w,y],i)=>{
     const step=MeshBuilder.CreateBox("shStep"+i,{width:w,height:0.34,depth:w},scene);

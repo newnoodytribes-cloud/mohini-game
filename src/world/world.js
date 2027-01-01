@@ -7,7 +7,7 @@ export function buildWorld(scene,shadows){
   function mat(name,rgb,rough=0.95){const m=new StandardMaterial(name,scene);
     m.diffuseColor=new Color3(...rgb); m.specularColor=new Color3(0,0,0);
     m.roughness=rough; m.ambientColor=new Color3(0.22,0.26,0.32); return m;}
-scene.ambientColor=new Color3(0.05,0.06,0.09); // Claude
+scene.ambientColor=new Color3(0.02,0.04,0.045); // Claude
   function pbr(name,folder,file,u=8,v=8){const m=new StandardMaterial(name,scene);
     const base=`textures/${folder}/${file}`;
     m.diffuseTexture=new Texture(`${base}_diff_1k.jpg`,scene);
@@ -23,7 +23,7 @@ scene.ambientColor=new Color3(0.05,0.06,0.09); // Claude
     roof:pbr("roof","clay_roof_tiles","clay_roof_tiles",4,3),
     wood:pbr("wood","dark_wooden_planks","dark_wooden_planks",2,2),
     concrete:mat("concrete",[0.32,0.32,0.34]), metal:mat("metal",[0.12,0.13,0.15],0.6)};
-  M.road.diffuseColor=new Color3(0.62,0.66,0.74); M.grass.diffuseColor=new Color3(0.30,0.46,0.28); M.dirt.diffuseColor=new Color3(0.62,0.50,0.34); M.trunk.diffuseColor=new Color3(0.4,0.32,0.24); M.wall.diffuseColor=new Color3(0.55,0.5,0.42); M.roof.diffuseColor=new Color3(0.45,0.3,0.24); M.wood.diffuseColor=new Color3(0.45,0.34,0.24);
+  M.road.diffuseColor=new Color3(0.62,0.66,0.74); M.grass.diffuseColor=new Color3(0.28,0.50,0.50); M.dirt.diffuseColor=new Color3(0.62,0.50,0.34); M.trunk.diffuseColor=new Color3(0.4,0.32,0.24); M.wall.diffuseColor=new Color3(0.55,0.5,0.42); M.roof.diffuseColor=new Color3(0.45,0.3,0.24); M.wood.diffuseColor=new Color3(0.45,0.34,0.24);
   M.road.emissiveColor=new Color3(0.008,0.009,0.011); M.grass.emissiveColor=new Color3(0.004,0.009,0.004); M.dirt.emissiveColor=new Color3(0.009,0.007,0.004);
   buildRoad(scene,M); buildHouses(scene,M,mat,shadows);
   const lampLights=buildProps(scene,M,mat,shadows);
