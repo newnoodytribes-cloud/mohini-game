@@ -86,7 +86,17 @@ export async function runChapter1(ctx) {
     }
     // Chapter end: walk 40m on, bus lights + cry from empty bus, title card.
     flags.set("ch1_walk_to_bus", true);
-    await runner.waitTravelled(40);
+    // Guaranteed end: 18m travelled OR reaching z<=-34 OR 45s timeout
+    // (40m was near the z=-58 clamp from choice z~-13, often unreachable).
+    const startPos = ctx.player?.position?.() || [0, 0, -13];
+    let travelled = 0, lastPos = startPos;
+    await Promise.race([
+      runner.waitUntil((p) => {
+        travelled += Math.hypot(p[0] - lastPos[0], p[2] - lastPos[2]); lastPos = p;
+        return travelled >= 18 || p[2] <= -34;
+      }),
+      runner.waitSeconds(45),
+    ]);
     ctx.effects?.babyCry?.();
     await dialogue.playLine("ch1_chapter_end");
     await ctx.effects?.chapterEnd?.();

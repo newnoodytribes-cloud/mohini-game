@@ -59,6 +59,16 @@ export function createBeatRunner({ flags, getPlayerPosition, pollMs = 120 }) {
         return () => clearInterval(id);
       });
     },
+    /** Resolve when predicate(playerPos) true (poll, checks now). */
+    waitUntil(predicate) {
+      if (predicate(getPlayerPosition())) return Promise.resolve();
+      return cancellable(done => {
+        const id = setInterval(() => {
+          if (predicate(getPlayerPosition())) { clearInterval(id); done(); }
+        }, pollMs);
+        return () => clearInterval(id);
+      });
+    },
     /** Run beats sequentially. */
     async run(beats, ctx) { for (const beat of beats) await beat(ctx); },
     /** Cancel all pending waits. */

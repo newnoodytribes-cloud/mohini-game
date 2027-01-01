@@ -1,4 +1,4 @@
-import { FreeCamera, Vector3 } from "@babylonjs/core";
+import { FreeCamera, Vector3, PointLight, Color3 } from "@babylonjs/core";
 import { loadNpcModel } from "../engine/sceneLoader.js";
 import { createNpc } from "../npcs/npc.js";
 import { clampPitch, moveVector, angleLerp } from "./moveMath.js";
@@ -17,6 +17,10 @@ export function createPlayer(scene, canvas, shadows) {
   const cam = new FreeCamera("cam", new Vector3(0, 3, 22), scene);
   cam.fov = 1.0; cam.minZ = 0.1; cam.maxZ = 400;
   const camPos = cam.position.clone();
+  // Warm rim/fill so Sahan's legs read against the dark road (torch
+  // points forward, away from camera, so his back/legs were silhouette).
+  const rim = new PointLight("playerRim", new Vector3(0, 2.2, 19), scene);
+  rim.diffuse = new Color3(1, 0.82, 0.6); rim.intensity = 6; rim.range = 5;
   let npc = null, baseY = 0, anim = "idle", speedNow = 0, speedScale = 1;
   const ready = loadNpcModel(scene, shadows, "sahan-rigged.glb", 1.74)
     .then(model => {
@@ -25,6 +29,9 @@ export function createPlayer(scene, canvas, shadows) {
       npc.root.position.set(pos.x, baseY, pos.z);
       npc.root.rotationQuaternion=null; npc.root.rotation.y = facing; // GLB front +z (verified screenshot)
       npc.play("idle", { blend: 0.01 });
+      rim.includedOnlyMeshes = npc.meshes;
+      for (const m of npc.meshes) if (m.material?.emissiveColor)
+        m.material.emissiveColor.set(0.035, 0.03, 0.028);
       return npc;
     })
     .catch(e => { console.error("Sahan load failed", e); return null; });
@@ -68,13 +75,14 @@ export function createPlayer(scene, canvas, shadows) {
       camPos.y += (target.y - camPos.y) * k;
       camPos.z += (target.z - camPos.z) * k; }
     cam.position.copyFrom(camPos);
+    rim.position.set(pos.x - fx * 1.6, 2.3, pos.z - fz * 1.6);
     cam.setTarget(new Vector3(pos.x + fx * 1.6, 1.45, pos.z + fz * 1.6));
   }
   placeCamera(true);
 
   function setAnim(name, speed) {
     if (!npc) return;
-    if (anim !== name) { anim = name; npc.play(name, { blend: 0.22 }); }
+    if (anim !== name || npc.current() !== name) { anim = name; npc.play(name, { blend: 0.22 }); }
     npc.setSpeed(name === "idle" ? 1 : Math.max(0.6, Math.min(2.6, speed / CLIP_SPEED)));
   }
 

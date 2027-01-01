@@ -38,3 +38,9 @@ test("waitTravelled resolves after distance", async () => {
   pos = [0, 0, -25]; await new Promise(r2 => setTimeout(r2, 30));
   pos = [0, 0, -45]; await p;
 });
+test("waitUntil resolves on z threshold (chapter end guarantee)", async () => {
+  let pos = [0, 0, -13];
+  const r = createBeatRunner({ flags: createFlags(), getPlayerPosition: () => pos, pollMs: 5 });
+  const p = r.waitUntil((q) => q[2] <= -34);
+  pos = [0, 0, -35]; await p;
+});
