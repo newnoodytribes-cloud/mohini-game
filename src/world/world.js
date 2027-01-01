@@ -16,14 +16,14 @@ scene.ambientColor=new Color3(0.05,0.06,0.09); // Claude
     for(const t of [m.diffuseTexture]){t.uScale=u;t.vScale=v;}
     return m;}
   const M={road:pbr("road","asphalt_02","asphalt_02",2,60),
-    dirt:pbr("dirt","brown_mud_leaves_01","brown_mud_leaves_01",2,60),
-    grass:pbr("grass","grass_ground","grass_ground",40,40),
+    dirt:pbr("dirt","brown_mud_leaves_01","brown_mud_leaves_01",1,44),
+    grass:pbr("grass","grass_ground","grass_ground",26,26),
     trunk:pbr("trunk","bark_brown_01","bark_brown_01",1,3),
     paleEdge:mat("paleEdge",[0.42,0.40,0.33]), shrineWhite:mat("shrineWhite",[0.5,0.49,0.45]), wall:pbr("wall","clay_plaster","clay_plaster",3,2),
     roof:pbr("roof","clay_roof_tiles","clay_roof_tiles",4,3),
     wood:pbr("wood","dark_wooden_planks","dark_wooden_planks",2,2),
     concrete:mat("concrete",[0.32,0.32,0.34]), metal:mat("metal",[0.12,0.13,0.15],0.6)};
-  M.road.diffuseColor=new Color3(0.62,0.66,0.74); M.grass.diffuseColor=new Color3(0.30,0.46,0.28); M.dirt.diffuseColor=new Color3(0.42,0.34,0.24); M.trunk.diffuseColor=new Color3(0.4,0.32,0.24); M.wall.diffuseColor=new Color3(0.55,0.5,0.42); M.roof.diffuseColor=new Color3(0.45,0.3,0.24); M.wood.diffuseColor=new Color3(0.45,0.34,0.24);
+  M.road.diffuseColor=new Color3(0.62,0.66,0.74); M.grass.diffuseColor=new Color3(0.30,0.46,0.28); M.dirt.diffuseColor=new Color3(0.62,0.50,0.34); M.trunk.diffuseColor=new Color3(0.4,0.32,0.24); M.wall.diffuseColor=new Color3(0.55,0.5,0.42); M.roof.diffuseColor=new Color3(0.45,0.3,0.24); M.wood.diffuseColor=new Color3(0.45,0.34,0.24);
   M.road.emissiveColor=new Color3(0.008,0.009,0.011); M.grass.emissiveColor=new Color3(0.004,0.009,0.004); M.dirt.emissiveColor=new Color3(0.009,0.007,0.004);
   buildRoad(scene,M); buildHouses(scene,M,mat,shadows);
   const lampLights=buildProps(scene,M,mat,shadows);

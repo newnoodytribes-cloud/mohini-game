@@ -11,7 +11,9 @@ import { MeshBuilder, TransformNode, Vector3, Color3 } from "@babylonjs/core";
     door.position.set(-w/4,1.03,d/2+0.03); door.material=M.wood; door.parent=g;
     const win=MeshBuilder.CreateBox("win",{width:0.72,height:0.85,depth:0.06},scene);
     win.position.set(w/4,1.7,d/2+0.03); win.parent=g;
-    const wm=mat("winGlow",[0.05,0.04,0.03]); wm.emissiveColor=new Color3(0.62,0.38,0.14); win.material=wm;
+    const wm=mat("winGlow",[0.05,0.04,0.03]); wm.emissiveColor=new Color3(1.05,0.58,0.20); win.material=wm;
+    const win2=MeshBuilder.CreateBox("win2",{width:0.6,height:0.75,depth:0.06},scene);
+    win2.position.set(-w/3.2,1.75,d/2+0.03); win2.parent=g; win2.material=wm;
     return g;
   }
   house(-11,-18,0.5); house(12,-34,-0.6); house(-13,-52,0.35,7,5.5,3.3);

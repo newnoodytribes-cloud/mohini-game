@@ -6,21 +6,22 @@ import { loadProp } from "../engine/sceneLoader.js";
 export function buildProps(scene,M,mat,shadows){
   let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const treeSpots=[];
-  for(let z=24;z>-78;z-=5.2)for(const s of [-1,1]){
-    if(rnd()<0.15)continue;
-    treeSpots.push([s*(7.5+rnd()*4.5),z+rnd()*3,1.9+rnd()*1.1,rnd()*6.28]);
-    if(rnd()<0.55)treeSpots.push([s*(13+rnd()*6),z-2.4+rnd()*3,2.4+rnd()*1.3,rnd()*6.28]);
+  for(let z=26;z>-84;z-=3.6)for(const s of [-1,1]){
+    if(rnd()<0.08)continue;
+    treeSpots.push([s*(6.8+rnd()*3.2),z+rnd()*2.4,1.5+rnd()*1.5,rnd()*6.28]); // near
+    if(rnd()<0.85)treeSpots.push([s*(11+rnd()*4.5),z-1.8+rnd()*2.6,2.0+rnd()*1.7,rnd()*6.28]); // mid
+    if(rnd()<0.9)treeSpots.push([s*(17+rnd()*7),z-3+rnd()*3,2.6+rnd()*1.9,rnd()*6.28]); // far silhouette
   }
   // tsaryk stylized trees are already 10-14m tall: scale ~0.75-1.15.
   const foliageMat=new StandardMaterial("foliage",scene);
-  foliageMat.diffuseColor=new Color3(1,1,1); foliageMat.specularColor=new Color3(0,0,0);
+  foliageMat.diffuseColor=new Color3(0.30,0.52,0.40); foliageMat.specularColor=new Color3(0,0,0);
   foliageMat.emissiveColor=new Color3(0,0,0); foliageMat.ambientColor=new Color3(0,0,0);
   foliageMat.backFaceCulling=false;
   const treeFiles=["stylized_tree0.glb","stylized_tree2.glb","stylized_tree3.glb"];
   treeFiles.forEach((file,fi)=>{
     const spots=treeSpots.filter((_,i)=>i%3===fi);
     SceneLoader.ImportMeshAsync("","models/",file,scene).then(r=>{
-      const mats=spots.map(([x,z,sc,ry])=>{const k=0.38+sc*0.22;
+      const mats=spots.map(([x,z,sc,ry])=>{const k=0.30+sc*0.20;
         return Matrix.Compose(new Vector3(k,k*(0.92+rnd()*0.2),k),
           Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,0.15,z));});
       r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
@@ -60,7 +61,7 @@ export function buildProps(scene,M,mat,shadows){
   sign.position.set(2.4,1.7,0); sign.material=mat("sign",[0.10,0.22,0.45]); sign.parent=g;
   const bsLight=new PointLight("busStopLight",new Vector3(3.9,2.3,11),scene);
   bsLight.diffuse=new Color3(1,0.62,0.26); bsLight.intensity=9; bsLight.range=11;
-  const sh=new TransformNode("shrine",scene); sh.position.set(-4.7,0,7.5); sh.rotation.y=0.55;
+  const sh=new TransformNode("shrine",scene); sh.position.set(-4.5,0,7.5); sh.scaling.setAll(1.35); sh.rotation.y=0.55;
   [[1.6,0.18],[1.25,0.5],[0.95,0.82]].forEach(([w,y],i)=>{
     const step=MeshBuilder.CreateBox("shStep"+i,{width:w,height:0.34,depth:w},scene);
     step.position.y=y; step.material=M.shrineWhite; step.parent=sh; shadows.addShadowCaster(step);});
@@ -113,5 +114,21 @@ export function buildProps(scene,M,mat,shadows){
     const log=MeshBuilder.CreateCylinder("fallenLog",{height:3.2,diameter:0.42},scene);
     log.position.set(x,0.21,z); log.rotation.z=Math.PI/2; log.rotation.y=r;
     log.material=M.trunk; shadows.addShadowCaster(log);}
+  // Dense dark bushes (near depth layer), no lights.
+  const bushMat=mat("bush",[0.05,0.13,0.09]); bushMat.emissiveColor=new Color3(0.002,0.008,0.005);
+  for(let i=0;i<70;i++){const s=i%2?1:-1;const b=MeshBuilder.CreateSphere("bush",{diameter:1.1+rnd()*1.5,segments:7},scene);
+    b.position.set(s*(4.9+rnd()*2.6),0.35+rnd()*0.3,24-rnd()*104);b.scaling.y=0.62+rnd()*0.3;b.material=bushMat;b.isPickable=false;}
+  // Warm amber light pools on ground under lamps/shrine/bus stop.
+  const poolMat=new StandardMaterial("warmPool",scene);
+  poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
+  poolMat.alphaMode=Mesh.ALPHA_ADD;poolMat.backFaceCulling=false;poolMat.fogEnabled=false;
+  for(const [x,z,d] of [[-2.3,10,7],[2.3,-8,7],[-2.3,-26,7],[2.3,-44,7],[-2.3,-62,7],[3.9,11,6],[-4.7,7.5,4.5]]){
+    const pool=MeshBuilder.CreateGround("warmPool",{width:d,height:d},scene);
+    pool.position.set(x,0.045,z);pool.material=poolMat;pool.isPickable=false;}
+  // Stars.
+  const starMat=mat("star",[0,0,0]);starMat.emissiveColor=new Color3(0.8,0.87,1);starMat.disableLighting=true;starMat.fogEnabled=false;
+  for(let i=0;i<220;i++){const st=MeshBuilder.CreateSphere("star",{diameter:0.14+rnd()*0.22,segments:4},scene);
+    const a=rnd()*6.28,e=0.35+rnd()*1.1;st.position.set(Math.cos(a)*130*Math.cos(e),Math.sin(e)*95,Math.sin(a)*130*Math.cos(e)-20);
+    st.material=starMat;st.isPickable=false;}
   return lampLights;
 }

@@ -13,7 +13,7 @@ const CLIP_SPEED = 1.4; // walk clip authored near this (same rig family as Kasu
  * WASD/arrows camera-relative, Shift run, mouse drag or pointer-lock look. */
 export function createPlayer(scene, canvas, shadows) {
   const pos = new Vector3(0, 0, 16); // spawn, facing -z down the road
-  let yaw = Math.PI, pitch = 0.26, facing = Math.PI;
+  let yaw = Math.PI, pitch = 0.34, facing = Math.PI;
   const cam = new FreeCamera("cam", new Vector3(0, 3, 22), scene);
   cam.fov = 1.0; cam.minZ = 0.1; cam.maxZ = 400;
   const camPos = cam.position.clone();
@@ -54,13 +54,13 @@ export function createPlayer(scene, canvas, shadows) {
   addEventListener("pointermove", pm); addEventListener("pointerup", pu);
 
   function placeCamera(snap = false, dt = 0.016) {
-    const dist = 4.4, shoulder = 0.45;
+    const dist = 5.7, shoulder = 0.55;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const horiz = Math.cos(pitch) * dist;
     const target = new Vector3(
       pos.x - fx * horiz + rx * shoulder,
-      1.55 + Math.sin(pitch) * dist,
+      1.75 + Math.sin(pitch) * dist,
       pos.z - fz * horiz + rz * shoulder);
     if (snap) camPos.copyFrom(target);
     else { const k = 1 - Math.exp(-9 * dt);
@@ -68,7 +68,7 @@ export function createPlayer(scene, canvas, shadows) {
       camPos.y += (target.y - camPos.y) * k;
       camPos.z += (target.z - camPos.z) * k; }
     cam.position.copyFrom(camPos);
-    cam.setTarget(new Vector3(pos.x + fx * 1.6, 1.45, pos.z + fz * 1.6));
+    cam.setTarget(new Vector3(pos.x + fx * 2.2, 1.25, pos.z + fz * 2.2));
   }
   placeCamera(true);
 
