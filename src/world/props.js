@@ -14,7 +14,7 @@ export function buildProps(scene,M,mat,shadows){
   }
   // tsaryk stylized trees are already 10-14m tall: scale ~0.75-1.15.
   const foliageMat=new StandardMaterial("foliage",scene);
-  foliageMat.diffuseColor=new Color3(0.30,0.52,0.40); foliageMat.specularColor=new Color3(0,0,0);
+  foliageMat.diffuseColor=new Color3(0.15,0.33,0.25); // deep teal-green, no pale cone look foliageMat.specularColor=new Color3(0,0,0);
   foliageMat.emissiveColor=new Color3(0,0,0); foliageMat.ambientColor=new Color3(0,0,0);
   foliageMat.backFaceCulling=false;
   const treeFiles=["stylized_tree0.glb","stylized_tree2.glb","stylized_tree3.glb"];
@@ -45,7 +45,7 @@ export function buildProps(scene,M,mat,shadows){
       Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,-0.05,z)));
     r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
       if(m.material){m.material.backFaceCulling=false;
-        if(m.material.albedoColor)m.material.albedoColor=new Color3(0.45,0.62,0.5);
+        if(m.material.albedoColor)m.material.albedoColor=new Color3(0.30,0.45,0.36);
         if(m.material.emissiveColor)m.material.emissiveColor=new Color3(0.002,0.005,0.003);}
       m.isVisible=true;m.alwaysSelectAsActiveMesh=true;
       m.thinInstanceAdd(mats);m.thinInstanceRefreshBoundingInfo(true);shadows.addShadowCaster(m);});
@@ -69,8 +69,6 @@ export function buildProps(scene,M,mat,shadows){
     loadGlbAt("barrel_01.glb",x,0,z,r,0.95);
   for(const [x,z,r] of [[-4.2,5.8,0],[4.9,-6,1],[-5.0,-18,2],[5.1,-32,0.5]])
     loadGlbAt("brass_pot_01.glb",x,0,z,r,0.55);
-  for(const [x,z,r,h] of [[-7.5,-10,0.7,4.5],[7.8,-24,2.2,5.2],[-8,-44,1.4,4.8],[7.6,4,3,4.2]])
-    loadGlbAt("dead_tree_trunk.glb",x,0,z,r,h);
   // Bamboo fence both sides (procedural posts+rails, village rubber-estate edge).
   for(let z=20;z>-66;z-=4)for(const sd of [-1,1]){
     if(Math.abs(z-8)<4&&sd<0)continue; // shrine gap
@@ -127,7 +125,7 @@ export function buildProps(scene,M,mat,shadows){
   const sign=MeshBuilder.CreateBox("sign",{width:0.7,height:0.95,depth:0.05},scene);
   sign.position.set(2.4,1.7,0); sign.material=mat("sign",[0.10,0.22,0.45]); sign.parent=g;
   const bsLight=new PointLight("busStopLight",new Vector3(3.9,2.3,11),scene);
-  bsLight.diffuse=new Color3(1,0.62,0.26); bsLight.intensity=9; bsLight.range=11;
+  bsLight.diffuse=new Color3(1,0.62,0.26); bsLight.intensity=5.5; bsLight.range=9;
   const sh=new TransformNode("shrine",scene); sh.position.set(-4.5,0,7.5); sh.scaling.setAll(1.35); sh.rotation.y=0.55;
   [[1.6,0.18],[1.25,0.5],[0.95,0.82]].forEach(([w,y],i)=>{
     const step=MeshBuilder.CreateBox("shStep"+i,{width:w,height:0.34,depth:w},scene);
@@ -149,20 +147,20 @@ export function buildProps(scene,M,mat,shadows){
     head.position.set(x-Math.sign(x)*1.3,5.6,z); head.material=M.metal;
     const bulb=MeshBuilder.CreateBox("bulb",{width:0.5,height:0.06,depth:0.24},scene);
     bulb.position.set(x-Math.sign(x)*1.3,5.49,z);
-    const bm=mat("bulb",[0.2,0.12,0.03]); bm.emissiveColor=new Color3(1.3,0.68,0.24); bulb.material=bm;
+    const bm=mat("bulb",[0.2,0.12,0.03]); bm.emissiveColor=new Color3(0.85,0.45,0.16); bulb.material=bm;
   }
 
   // Lamp glow: additive billboard sprites, no extra lights.
   const glowTex=new DynamicTexture("lampGlowTex",{width:128,height:128},scene,false);
   { const ctx=glowTex.getContext(); const gr=ctx.createRadialGradient(64,64,2,64,64,64);
-    gr.addColorStop(0,"rgba(255,190,110,0.85)"); gr.addColorStop(0.35,"rgba(255,150,60,0.28)");
+    gr.addColorStop(0,"rgba(255,180,100,0.45)"); gr.addColorStop(0.35,"rgba(255,150,60,0.14)");
     gr.addColorStop(1,"rgba(255,140,50,0)"); ctx.fillStyle=gr; ctx.fillRect(0,0,128,128); glowTex.update(); }
   const glowMat=new StandardMaterial("lampGlow",scene);
   glowMat.emissiveTexture=glowTex; glowMat.opacityTexture=glowTex;
   glowMat.disableLighting=true; glowMat.backFaceCulling=false;
-  glowMat.alphaMode=Mesh.ALPHA_ADD; glowMat.fogEnabled=false;
+  glowMat.alpha=0.5; glowMat.alphaMode=Mesh.ALPHA_ADD; glowMat.fogEnabled=false;
   for(const [x,z] of [[-3.6,10],[3.6,-8],[-3.6,-26],[3.6,-44],[-3.6,-62],[3.9,11]]){
-    const sp=MeshBuilder.CreatePlane("lampGlowSprite",{size:x===3.9?2.2:3.4},scene);
+    const sp=MeshBuilder.CreatePlane("lampGlowSprite",{size:x===3.9?1.6:2.4},scene);
     sp.position.set(x===3.9?x:x-Math.sign(x)*1.3, x===3.9?2.3:5.45, z);
     sp.material=glowMat; sp.billboardMode=Mesh.BILLBOARDMODE_ALL; sp.isPickable=false; }
   const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:9,segments:24},scene);
@@ -210,7 +208,7 @@ export function buildProps(scene,M,mat,shadows){
   // Warm amber light pools on ground under lamps/shrine/bus stop.
   const poolMat=new StandardMaterial("warmPool",scene);
   poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
-  poolMat.alphaMode=Mesh.ALPHA_ADD;poolMat.backFaceCulling=false;poolMat.fogEnabled=false;
+  poolMat.alpha=0.38; poolMat.alphaMode=Mesh.ALPHA_ADD;poolMat.backFaceCulling=false;poolMat.fogEnabled=false;
   for(const [x,z,d] of [[-2.3,10,7],[2.3,-8,7],[-2.3,-26,7],[2.3,-44,7],[-2.3,-62,7],[3.9,11,6],[-4.7,7.5,4.5]]){
     const pool=MeshBuilder.CreateGround("warmPool",{width:d,height:d},scene);
     pool.position.set(x,0.045,z);pool.material=poolMat;pool.isPickable=false;}
