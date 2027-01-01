@@ -33,6 +33,36 @@ export function buildProps(scene,M,mat,shadows){
         shadows.addShadowCaster(m); });
     }).catch(e=>console.warn("tree",file,e));
   });
+
+  // RESTORED island_tree (Poly Haven CC0) mixed between stylized trees.
+  const islandSpots=[];
+  for(let z=24;z>-82;z-=5.2)for(const s of [-1,1]){
+    islandSpots.push([s*(8.5+rnd()*4),z+rnd()*3,1.7+rnd()*1.2,rnd()*6.28]);
+    if(rnd()<0.6)islandSpots.push([s*(14+rnd()*6),z-2.4+rnd()*3,2.2+rnd()*1.4,rnd()*6.28]);
+  }
+  SceneLoader.ImportMeshAsync("","models/","island_tree.glb",scene).then(r=>{
+    const mats=islandSpots.map(([x,z,sc,ry])=>Matrix.Compose(new Vector3(sc,sc*(0.92+rnd()*0.25),sc),
+      Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,-0.05,z)));
+    r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
+      if(m.material){m.material.backFaceCulling=false;
+        if(m.material.albedoColor)m.material.albedoColor=new Color3(0.45,0.62,0.5);
+        if(m.material.emissiveColor)m.material.emissiveColor=new Color3(0.002,0.005,0.003);}
+      m.isVisible=true;m.alwaysSelectAsActiveMesh=true;
+      m.thinInstanceAdd(mats);m.thinInstanceRefreshBoundingInfo(true);shadows.addShadowCaster(m);});
+  }).catch(e=>console.warn("island_tree",e));
+  // Shrine ritual props: dewa kannaluwa + copper bell (Tripo game GLBs).
+  const loadGlbAt=(file,x,y,z,ry,targetH)=>{
+    SceneLoader.ImportMeshAsync("","models/",file,scene).then(r=>{
+      const root=r.meshes[0];const bb=root.getHierarchyBoundingVectors(true);
+      const h=bb.max.y-bb.min.y;const sc=h>0.01?targetH/h:1;
+      root.scaling.setAll(sc);root.rotationQuaternion=null;root.rotation.y=ry;
+      root.position.set(x,y-bb.min.y*sc,z);
+      r.meshes.forEach(m=>{m.isVisible=true;m.alwaysSelectAsActiveMesh=true;
+        if(m.material)m.material.backFaceCulling=false;shadows.addShadowCaster(m);});
+    }).catch(e=>console.warn(file,e));};
+  loadGlbAt("dewa-kannaluwa-game.glb",-4.5,1.15,7.5,0.55,0.85);
+  loadGlbAt("copper-bell-game.glb",-3.9,0.55,6.6,0.3,0.5);
+  loadGlbAt("copper-bell-game.glb",-5.1,0.55,8.4,-0.4,0.42);
   const grassSpots=[];
   for(let z=22;z>-78;z-=2.2)for(const s of [-1,1]){
     if(rnd()<0.12)continue;
@@ -123,6 +153,17 @@ export function buildProps(scene,M,mat,shadows){
     const log=MeshBuilder.CreateCylinder("fallenLog",{height:3.2,diameter:0.42},scene);
     log.position.set(x,0.21,z); log.rotation.z=Math.PI/2; log.rotation.y=r;
     log.material=M.trunk; shadows.addShadowCaster(log);}
+
+  for(let z=18;z>-70;z-=8)for(const s of [-1,1]){
+    loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",s*(5.4+rnd()*1.2),z+rnd()*3,rnd()*6,0.6+rnd()*0.9);
+    loadProp(scene,shadows,"fern_02","fern_02_1k.gltf",s*(5.0+rnd()),z-3+rnd()*2,rnd()*6,1.3+rnd()*0.8);
+    const stump=MeshBuilder.CreateCylinder("stump",{height:0.55,diameterTop:0.55,diameterBottom:0.7},scene);
+    stump.position.set(s*(5.8+rnd()*1.5),0.27,z-5+rnd()*2);stump.material=M.trunk;shadows.addShadowCaster(stump);
+    const lg=MeshBuilder.CreateCylinder("log",{height:2.6+rnd()*1.4,diameter:0.36},scene);
+    lg.position.set(s*(5.6+rnd()),0.18,z-6.5+rnd()*2);lg.rotation.z=Math.PI/2;lg.rotation.y=rnd()*3;lg.material=M.trunk;shadows.addShadowCaster(lg);
+  }
+  loadProp(scene,shadows,"painted_wooden_bench","painted_wooden_bench_1k.gltf",-4.8,-6,Math.PI/2);
+  loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",4.7,-18,0,1.4);
   // Warm amber light pools on ground under lamps/shrine/bus stop.
   const poolMat=new StandardMaterial("warmPool",scene);
   poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
