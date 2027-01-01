@@ -13,7 +13,7 @@ export async function createKasun(scene, shadows) {
     npc,
     /** Place Kasun, visible, idle from first frame (no T-pose). */
     spawn(x, z, ry = Math.PI) {
-      npc.root.position.x = x; npc.root.position.z = z; npc.root.rotationQuaternion=null; npc.root.rotation.y = ry + Math.PI; // GLB forward -z
+      npc.root.position.x = x; npc.root.position.z = z; npc.root.rotationQuaternion=null; npc.root.rotation.y = ry; // GLB front +z (verified screenshot)
       npc.root.setEnabled(true); npc.play("idle", { blend: 0.01 });
     },
     /** Walk straight to [x,z]; resolves within 0.5m. */
@@ -42,7 +42,7 @@ export async function createKasun(scene, shadows) {
         if (!target) this.stop(); return; }
       const step = Math.min(dist, speed * dt);
       p.x += dx / dist * step; p.z += dz / dist * step;
-      npc.root.rotationQuaternion=null; npc.root.rotation.y = Math.atan2(dx, dz) + Math.PI;
+      npc.root.rotationQuaternion=null; npc.root.rotation.y = Math.atan2(dx, dz);
       npc.setSpeed(speed / 1.4);
     },
     /** Dispose. */

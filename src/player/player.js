@@ -23,7 +23,7 @@ export function createPlayer(scene, canvas, shadows) {
       npc = createNpc({ ...model, anims: SAHAN_ANIMS });
       baseY = npc.root.position.y;
       npc.root.position.set(pos.x, baseY, pos.z);
-      npc.root.rotationQuaternion=null; npc.root.rotation.y = facing + Math.PI; // GLB forward -z
+      npc.root.rotationQuaternion=null; npc.root.rotation.y = facing; // GLB front +z (verified screenshot)
       npc.play("idle", { blend: 0.01 });
       return npc;
     })
@@ -113,7 +113,7 @@ export function createPlayer(scene, canvas, shadows) {
       }
       if (npc) {
         npc.root.position.set(pos.x, baseY, pos.z);
-        npc.root.rotationQuaternion=null; npc.root.rotation.y = facing + Math.PI; // GLB forward -z
+        npc.root.rotationQuaternion=null; npc.root.rotation.y = facing; // GLB front +z (verified screenshot)
         setAnim(speedNow < 0.25 ? "idle" : run && speedNow > WALK_SPEED + 0.4 ? "run" : "walk", speedNow);
         npc.update(dt);
       }

@@ -1,3 +1,4 @@
+import { Quaternion, Vector3 } from "@babylonjs/core";
 /** Animation crossfade wrapper over Babylon AnimationGroups.
  * anims maps logical name -> exact GLB group name; missing = throw. */
 export function createNpc({ root, meshes, animationGroups, anims }) {
@@ -9,6 +10,22 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
   }
   let current = null, fading = null, blendT = 1, blendDur = 0.25;
   function setWeight(g, w) { g.setWeightForAllAnimatables(w); }
+  // Mixamo idle clip is authored forearms-forward (verified GLB arm
+  // quaternions vs walking). Procedurally rotate arms down during idle,
+  // after animation evaluation each frame. Preallocated, no loop allocs.
+  const armNodes = root.getChildTransformNodes(true,
+    n => /:(Left|Right)(Arm|ForeArm)$/.test(n.name));
+  const qArm = Quaternion.RotationAxis(Vector3.Right(), 0.65);
+  const qFore = Quaternion.RotationAxis(Vector3.Right(), 0.35);
+  const scene = root.getScene();
+  const armObserver = scene.onAfterAnimationsObservable.add(() => {
+    if (!current || current !== groups.idle) return;
+    for (const n of armNodes) {
+      if (!n.rotationQuaternion) continue;
+      const q = /ForeArm$/.test(n.name) ? qFore : qArm;
+      n.rotationQuaternion = q.multiply(n.rotationQuaternion);
+    }
+  });
   return {
     root, meshes,
     /** Crossfade to logical animation. */
@@ -38,6 +55,7 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
     },
     /** Dispose groups and meshes. */
     dispose() {
+      scene.onAfterAnimationsObservable.remove(armObserver);
       for (const g of Object.values(groups)) g.dispose();
       for (const m of meshes) m.dispose();
     },
