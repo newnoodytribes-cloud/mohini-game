@@ -22,10 +22,11 @@ export async function loadChar(scene,shadows,file,x,z,ry,animName){
 export async function loadNpcModel(scene, shadows, file, heightM = 1.7) {
   const r = await SceneLoader.ImportMeshAsync("", "models/", file, scene);
   const root = r.meshes[0];
+  root.rotationQuaternion = null; // so rotation.y Euler facing works (NIM Qwen)
   const bb = root.getHierarchyBoundingVectors(true), h = bb.max.y - bb.min.y;
   if (h > 0.1) { const s = heightM / h; root.scaling.setAll(s);
     root.position.y = -bb.min.y * s; }
-  r.meshes.forEach(m=>{m.isVisible=true;m.alwaysSelectAsActiveMesh=true;if(m.material){if(m.material.emissiveColor)m.material.emissiveColor.set(0.012,0.012,0.014);}shadows.addShadowCaster(m);});
+  r.meshes.forEach(m=>{m.isVisible=true;m.alwaysSelectAsActiveMesh=true;if(m.material){if(m.material.emissiveColor)m.material.emissiveColor.set(0.006,0.006,0.007);}shadows.addShadowCaster(m);});
   r.animationGroups.forEach(a => a.stop());
   return { root, meshes: r.meshes, animationGroups: r.animationGroups };
 }

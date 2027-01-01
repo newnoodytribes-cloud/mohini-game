@@ -21,8 +21,8 @@ export function buildProps(scene,M,mat,shadows){
           Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,0.15,z));});
       r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
         if(/stem/i.test(m.name))m.material=M.trunk; // bark had no material
-        else if(m.material){m.material.albedoColor=new Color3(0.10,0.26,0.14);
-          m.material.emissiveColor=new Color3(0.004,0.014,0.006);
+        else if(m.material){m.material.albedoColor=new Color3(0.30,0.40,0.32); m.useVertexColors=true; // dim gray-green multiply over vertex colors
+          m.material.emissiveColor=new Color3(0.002,0.007,0.003);
           m.material.roughness=1; m.material.metallic=0; m.material.backFaceCulling=false;}
         
         m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
@@ -41,7 +41,7 @@ export function buildProps(scene,M,mat,shadows){
       const mats=grassSpots.map(([x,z,sc,ry])=>Matrix.Compose(
         new Vector3(sc,sc,sc),Quaternion.RotationAxis(Vector3.Up(),ry),
         new Vector3(x+off.x*sc,0,z)));
-      if(m.material){m.material.backFaceCulling=false; if(m.material.albedoColor)m.material.albedoColor=new Color3(0.14,0.30,0.16); if(m.material.emissiveColor)m.material.emissiveColor=new Color3(0.004,0.012,0.005);}
+      if(m.material){m.material.backFaceCulling=false; m.useVertexColors=true; if(m.material.albedoColor)m.material.albedoColor=new Color3(0.32,0.42,0.32); if(m.material.emissiveColor)m.material.emissiveColor=new Color3(0.002,0.006,0.003);}
       m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
       m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true); });
   }).catch(e=>console.warn("grass",e));

@@ -28,7 +28,7 @@ export async function createMohini(scene, shadows) {
   function place(x, z, ry) {
     const a = active();
     a.root.position.x = x; a.root.position.z = z;
-    a.root.rotation.y = ry + Math.PI; // GLB forward -z
+    a.root.rotationQuaternion=null; a.root.rotation.y = ry + Math.PI; // GLB forward -z
     a.root.setEnabled(true); alpha = 0; targetAlpha = 1; applyAlpha();
   }
   return {
@@ -81,7 +81,7 @@ export async function createMohini(scene, shadows) {
         if (resolveWalk) { resolveWalk(); resolveWalk = null; } return; }
       const step = Math.min(dist, 0.8 * dt);
       p.x += dx / dist * step; p.z += dz / dist * step;
-      a.root.rotation.y = Math.atan2(dx, dz) + Math.PI;
+      a.root.rotationQuaternion=null; a.root.rotation.y = Math.atan2(dx, dz) + Math.PI;
     },
     /** Dispose. */
     dispose() { warm.dispose(); ghost?.dispose();
