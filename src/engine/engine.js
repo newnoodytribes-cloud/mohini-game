@@ -5,7 +5,7 @@ import { applyFog } from "../world/fog.js";
   const moon=new DirectionalLight("moon",new Vector3(-0.4,-1,0.35),scene);
   moon.intensity=0.85; moon.diffuse=new Color3(0.45,0.58,0.9);
   const hemi=new HemisphericLight("hemi",new Vector3(0,1,0),scene);
-  hemi.intensity=0.25; hemi.diffuse=new Color3(0.55,0.6,0.8); hemi.groundColor=new Color3(0.03,0.03,0.08); // NIM Qwen night grade
+  hemi.intensity=0.55; hemi.diffuse=new Color3(0.32,0.36,0.48); hemi.groundColor=new Color3(0.03,0.04,0.04); // Claude night grade
   const shadows={addShadowCaster(){},dispose(){}}; // shadows OFF: known-good strip
   return {engine,scene,shadows,moon,dispose:()=>{scene.dispose();engine.dispose();}};
 }

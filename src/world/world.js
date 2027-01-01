@@ -7,7 +7,7 @@ export function buildWorld(scene,shadows){
   function mat(name,rgb,rough=0.95){const m=new StandardMaterial(name,scene);
     m.diffuseColor=new Color3(...rgb); m.specularColor=new Color3(0,0,0);
     m.roughness=rough; m.ambientColor=new Color3(0.22,0.26,0.32); return m;}
-scene.ambientColor=new Color3(0,0,0); // NIM Qwen: ambient black
+scene.ambientColor=new Color3(0.05,0.06,0.09); // Claude
   function pbr(name,folder,file,u=8,v=8){const m=new StandardMaterial(name,scene);
     const base=`textures/${folder}/${file}`;
     m.diffuseTexture=new Texture(`${base}_diff_1k.jpg`,scene);

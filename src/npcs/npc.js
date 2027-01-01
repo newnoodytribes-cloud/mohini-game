@@ -16,6 +16,7 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
       const next = groups[name];
       if (!next) throw new Error(`Npc: unknown animation: ${name}`);
       if (current === next) { next.speedRatio = speed; return; }
+      for (const g of Object.values(groups)) if (g !== next && g !== current) g.stop();
       fading = current; current = next; blendT = 0; blendDur = Math.max(blend, 0.01);
       next.speedRatio = speed; next.start(loop); setWeight(next, 0);
       if (!fading) { setWeight(next, 1); blendT = 1; }

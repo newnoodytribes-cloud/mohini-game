@@ -12,6 +12,10 @@ export function buildProps(scene,M,mat,shadows){
     if(rnd()<0.55)treeSpots.push([s*(13+rnd()*6),z-2.4+rnd()*3,2.4+rnd()*1.3,rnd()*6.28]);
   }
   // tsaryk stylized trees are already 10-14m tall: scale ~0.75-1.15.
+  const foliageMat=new StandardMaterial("foliage",scene);
+  foliageMat.diffuseColor=new Color3(1,1,1); foliageMat.specularColor=new Color3(0,0,0);
+  foliageMat.emissiveColor=new Color3(0,0,0); foliageMat.ambientColor=new Color3(0,0,0);
+  foliageMat.backFaceCulling=false;
   const treeFiles=["stylized_tree0.glb","stylized_tree2.glb","stylized_tree3.glb"];
   treeFiles.forEach((file,fi)=>{
     const spots=treeSpots.filter((_,i)=>i%3===fi);
@@ -21,9 +25,7 @@ export function buildProps(scene,M,mat,shadows){
           Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,0.15,z));});
       r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
         if(/stem/i.test(m.name))m.material=M.trunk; // bark had no material
-        else if(m.material){m.material.albedoColor=new Color3(0.30,0.40,0.32); m.useVertexColors=true; // dim gray-green multiply over vertex colors
-          m.material.emissiveColor=new Color3(0.002,0.007,0.003);
-          m.material.roughness=1; m.material.metallic=0; m.material.backFaceCulling=false;}
+        else { m.useVertexColors=true; m.material=foliageMat; } // Claude: Standard, white diffuse x vertex colors
         
         m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
         m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true);
