@@ -15,8 +15,8 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
   // after animation evaluation each frame. Preallocated, no loop allocs.
   const armNodes = root.getChildTransformNodes(true,
     n => /:(Left|Right)(Arm|ForeArm)$/.test(n.name));
-  const qArm = Quaternion.RotationAxis(Vector3.Right(), 0.65);
-  const qFore = Quaternion.RotationAxis(Vector3.Right(), 0.35);
+  const qArm = Quaternion.RotationAxis(Vector3.Right(), 1.25);
+  const qFore = Quaternion.RotationAxis(Vector3.Right(), 0.75);
   const scene = root.getScene();
   const armObserver = scene.onAfterAnimationsObservable.add(() => {
     if (!current || current !== groups.idle) return;
