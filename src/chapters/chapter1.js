@@ -84,23 +84,20 @@ export async function runChapter1(ctx) {
       mohini.vanish();
       await dialogue.playLine("ch1_refuse_end");
     }
-    // Chapter end: walk 40m on, bus lights + cry from empty bus, title card.
+    // Chapter end guaranteed: no travel gate. Narrator bus line, then
+    // card exactly 2s later even if dialogue/voice queue stalls.
     flags.set("ch1_walk_to_bus", true);
-    // Guaranteed end: 18m travelled OR reaching z<=-34 OR 45s timeout
-    // (40m was near the z=-58 clamp from choice z~-13, often unreachable).
-    const startPos = ctx.player?.position?.() || [0, 0, -13];
-    let travelled = 0, lastPos = startPos;
-    await Promise.race([
-      runner.waitUntil((p) => {
-        travelled += Math.hypot(p[0] - lastPos[0], p[2] - lastPos[2]); lastPos = p;
-        return travelled >= 18 || p[2] <= -34;
-      }),
-      runner.waitSeconds(45),
-    ]);
     ctx.effects?.babyCry?.();
-    await dialogue.playLine("ch1_chapter_end");
-    await ctx.effects?.chapterEnd?.();
+    try {
+      await Promise.race([
+        dialogue.playLine("ch1_chapter_end"),
+        new Promise(r => setTimeout(r, 6000)),
+      ]);
+    } catch { /* card must still show */ }
+    await new Promise(r => setTimeout(r, 2000));
     flags.set("ch1_done", true);
-    ctx.effects?.saveNow?.();
+    try { ctx.effects?.saveNow?.(); } catch { /* ignore */ }
+    await ctx.effects?.chapterEnd?.();
+    try { ctx.effects?.saveNow?.(); } catch { /* ignore */ }
   }
 }

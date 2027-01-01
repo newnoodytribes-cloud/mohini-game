@@ -93,19 +93,44 @@ const effects = {
     b.material = m; b.isPickable = false;
     setTimeout(() => b.dispose(), 30000); },
   saveNow: () => save.save(),
-  chapterEnd: async () => { // bus lights on, cry, title card, save
-    busLights?.forEach(m => m.setEnabled(true));
-    audio.play("baby_cry", { volume: 0.85 });
+  chapterEnd: async () => { // bus lights on, cry, title card, save, menu option
+    try { busLights?.forEach(m => m.setEnabled(true)); } catch { /* ignore */ }
+    try { audio.play("baby_cry", { volume: 0.85 }); } catch { /* ignore */ }
+    flags.set("ch1_done", true); save.save();
+    document.exitPointerLock?.();
     const card = document.createElement("div");
-    card.style.cssText = "position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;" +
-      "align-items:center;justify-content:center;gap:12px;background:rgba(2,4,8,.82);color:#f2ead8;" +
-      "font-family:Georgia,'Noto Sans Sinhala',serif;text-align:center;transition:opacity 1.2s";
+    card.id = "chapter-end-card";
+    card.style.cssText = "position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;" +
+      "align-items:center;justify-content:center;gap:14px;background:rgba(2,4,8,.86);color:#f2ead8;" +
+      "font-family:Georgia,'Noto Sans Sinhala',serif;text-align:center;opacity:0;transition:opacity 1.2s;padding:20px";
+    const si = settings.lang === "si";
     card.innerHTML = "<div style='font-size:15px;letter-spacing:.35em;color:#c9a86a'>12:21 AM</div>" +
       "<div style='font-size:clamp(26px,6vw,46px);letter-spacing:.22em'>CHAPTER 1 END</div>" +
-      "<div style='font-size:17px;opacity:.85'>පළමු පරිච්ඡේදය අවසානයි · ඉදිරියට යන්න WASD</div>";
-    document.body.appendChild(card); save.save();
-    await new Promise(r => setTimeout(r, 4200));
-    card.style.opacity = "0"; setTimeout(() => card.remove(), 1300); },
+      `<div style='font-size:17px;opacity:.85'>${si ? "පළමු පරිච්ඡේදය අවසානයි" : "End of Chapter 1"}</div>`;
+    const btnCss = "pointer-events:auto;min-width:min(300px,82vw);padding:13px 20px;font-size:17px;cursor:pointer;" +
+      "color:#f2ead8;background:rgba(8,12,20,.9);border:1px solid #8a6d3b;border-radius:8px;font-family:inherit";
+    const menuBtn = document.createElement("button");
+    menuBtn.textContent = si ? "මෙනුවට ආපසු යන්න" : "Return to menu";
+    menuBtn.style.cssText = btnCss;
+    const walkBtn = document.createElement("button");
+    walkBtn.textContent = si ? "දිගටම ඇවිදින්න" : "Keep walking";
+    walkBtn.style.cssText = btnCss;
+    card.append(menuBtn, walkBtn);
+    document.body.appendChild(card);
+    requestAnimationFrame(() => { card.style.opacity = "1"; });
+    save.save();
+    await new Promise(resolve => {
+      const done = (toMenu) => {
+        card.style.opacity = "0";
+        setTimeout(() => card.remove(), 1300);
+        if (toMenu) { player.resetSpawn(); kasun?.spawn(1.4, 15.2, Math.PI);
+          menu.returnToMenu(save.has()); }
+        resolve();
+      };
+      menuBtn.addEventListener("click", () => done(true));
+      walkBtn.addEventListener("click", () => done(false));
+    });
+    save.save(); },
 };
 let paused = false;
 function startGame(mode) {
@@ -120,6 +145,7 @@ function startGame(mode) {
       runChapter1({ flags, dialogue, runner, kasun: k, mohini: m, choice, possession, effects, player }))
     .catch(e => { if (e.name !== "CancelledError") console.error(e); });
 }
+player.resetSpawn(); // menu backdrop: ignore any saved far position on load
 const menu = createMenu(document.body, { hasSave: save.has(), settings,
   onStart: startGame,
   onSettings: st => { saveSettings(localStorage, st); dialogue.setLang(st.lang);

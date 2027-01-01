@@ -28,7 +28,7 @@ const LABELS = {
 };
 /** Menu overlay. onStart(mode:'continue'|'new'), onSettings(settings),
  * onPauseChange(paused). ESC / pause button toggles pause after start. */
-export function createMenu(container, { hasSave = false, settings, onStart, onSettings, onPauseChange }) {
+export function createMenu(container, { hasSave = false, settings, onStart, onSettings, onPauseChange, onReturnToMenu }) {
   const style = document.createElement("style");
   style.textContent = `.tld-menu{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 60%,rgba(10,16,28,.26),rgba(3,5,10,.88) 78%);
@@ -106,6 +106,14 @@ export function createMenu(container, { hasSave = false, settings, onStart, onSe
   return {
     get started() { return started; }, get paused() { return paused; },
     setPaused,
+    /** Back to title menu (chapter end). Refreshes Continue availability. */
+    returnToMenu(saveExists) {
+      if (typeof saveExists === "boolean") hasSave = saveExists;
+      started = false; paused = false;
+      document.exitPointerLock?.();
+      pauseBtn.style.display = "none"; root.style.display = "flex";
+      onPauseChange?.(false); onReturnToMenu?.(); render();
+    },
     /** Remove menu + listeners. */
     dispose() { removeEventListener("keydown", onKey); root.remove(); pauseBtn.remove(); style.remove(); },
   };
