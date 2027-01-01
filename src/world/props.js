@@ -34,9 +34,10 @@ export function buildProps(scene,M,mat,shadows){
     }).catch(e=>console.warn("tree",file,e));
   });
   const grassSpots=[];
-  for(let z=20;z>-70;z-=3.4)for(const s of [-1,1]){
-    if(rnd()<0.25)continue;
-    grassSpots.push([s*(4.7+rnd()*1.6),z+rnd()*2,0.8+rnd()*0.7,rnd()*6.28]);
+  for(let z=22;z>-78;z-=2.2)for(const s of [-1,1]){
+    if(rnd()<0.12)continue;
+    grassSpots.push([s*(4.6+rnd()*2.2),z+rnd()*1.8,0.9+rnd()*0.9,rnd()*6.28]);
+    if(rnd()<0.6)grassSpots.push([s*(6.2+rnd()*2.4),z-1+rnd()*1.8,1.1+rnd()*1.0,rnd()*6.28]);
   }
   SceneLoader.ImportMeshAsync("","models/","grass.glb",scene).then(r=>{
     r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
@@ -98,14 +99,22 @@ export function buildProps(scene,M,mat,shadows){
     const sp=MeshBuilder.CreatePlane("lampGlowSprite",{size:x===3.9?2.2:3.4},scene);
     sp.position.set(x===3.9?x:x-Math.sign(x)*1.3, x===3.9?2.3:5.45, z);
     sp.material=glowMat; sp.billboardMode=Mesh.BILLBOARDMODE_ALL; sp.isPickable=false; }
-  const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:5},scene);
-  moonDisc.position.set(-38,42,-95);
-  const mm=mat("moonMat",[0,0,0]); mm.emissiveColor=new Color3(0.75,0.82,1); moonDisc.material=mm;
+  const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:9,segments:24},scene);
+  moonDisc.position.set(7,27,-115); moonDisc.isPickable=false;
+  const mm=mat("moonMat",[0,0,0]); mm.emissiveColor=new Color3(1.15,1.22,1.45);
+  mm.disableLighting=true; mm.fogEnabled=false; moonDisc.material=mm;
+  const moonGlow=MeshBuilder.CreatePlane("moonGlow",{size:30},scene);
+  moonGlow.position.copyFrom(moonDisc.position);
+  const mgm=glowMat.clone("moonGlowMat"); mgm.emissiveColor=new Color3(0.45,0.55,0.9); mgm.alpha=0.55;
+  moonGlow.material=mgm;
+  moonGlow.billboardMode=Mesh.BILLBOARDMODE_ALL; moonGlow.isPickable=false;
   loadProp(scene,shadows,"painted_wooden_bench","painted_wooden_bench_1k.gltf",4.6,15.5,-Math.PI/2);
   loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",-4.7,6.4,0,1.4);
   loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",-8.2,-14.5,0,1.4);
   for(const [x,z,r,s] of [[-5.2,-4,1,1.6],[5.4,-20,3,1.9],[-5.4,13,2,1.4],
       [5.3,2,0.5,1.5],[-5.3,-34,2.4,1.8],[5.5,-48,1.2,1.6]])
+    loadProp(scene,shadows,"fern_02","fern_02_1k.gltf",x,z,r,s);
+  for(const [x,z,r,s] of [[-4.9,17,1,1.3],[5.0,14,2.5,1.4],[-5.1,-9,0.4,1.5],[5.2,-27,1.8,1.6],[-5.0,-42,2.9,1.5],[5.1,20,0.9,1.2]])
     loadProp(scene,shadows,"fern_02","fern_02_1k.gltf",x,z,r,s);
   loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",-5.4,-30,0,1.2);
   loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",5.6,-12,2,0.9);
@@ -114,10 +123,6 @@ export function buildProps(scene,M,mat,shadows){
     const log=MeshBuilder.CreateCylinder("fallenLog",{height:3.2,diameter:0.42},scene);
     log.position.set(x,0.21,z); log.rotation.z=Math.PI/2; log.rotation.y=r;
     log.material=M.trunk; shadows.addShadowCaster(log);}
-  // Dense dark bushes (near depth layer), no lights.
-  const bushMat=mat("bush",[0.05,0.13,0.09]); bushMat.emissiveColor=new Color3(0.002,0.008,0.005);
-  for(let i=0;i<70;i++){const s=i%2?1:-1;const b=MeshBuilder.CreateSphere("bush",{diameter:1.1+rnd()*1.5,segments:7},scene);
-    b.position.set(s*(4.9+rnd()*2.6),0.35+rnd()*0.3,24-rnd()*104);b.scaling.y=0.62+rnd()*0.3;b.material=bushMat;b.isPickable=false;}
   // Warm amber light pools on ground under lamps/shrine/bus stop.
   const poolMat=new StandardMaterial("warmPool",scene);
   poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
@@ -128,7 +133,7 @@ export function buildProps(scene,M,mat,shadows){
   // Stars.
   const starMat=mat("star",[0,0,0]);starMat.emissiveColor=new Color3(0.8,0.87,1);starMat.disableLighting=true;starMat.fogEnabled=false;
   for(let i=0;i<220;i++){const st=MeshBuilder.CreateSphere("star",{diameter:0.14+rnd()*0.22,segments:4},scene);
-    const a=rnd()*6.28,e=0.35+rnd()*1.1;st.position.set(Math.cos(a)*130*Math.cos(e),Math.sin(e)*95,Math.sin(a)*130*Math.cos(e)-20);
+    st.position.set((rnd()-0.5)*170,24+rnd()*62,-118-rnd()*25);
     st.material=starMat;st.isPickable=false;}
   return lampLights;
 }

@@ -1,4 +1,3 @@
-import { Quaternion, Vector3 } from "@babylonjs/core";
 /** Animation crossfade wrapper over Babylon AnimationGroups.
  * anims maps logical name -> exact GLB group name; missing = throw. */
 export function createNpc({ root, meshes, animationGroups, anims }) {
@@ -8,45 +7,57 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
     if (!g) throw new Error(`Npc: animation not found: ${exact}`);
     g.stop(); groups[logical] = g;
   }
-  let current = null, fading = null, blendT = 1, blendDur = 0.25;
-  function setWeight(g, w) { g.setWeightForAllAnimatables(w); }
   // Mixamo idle clip is authored forearms-forward (verified GLB arm
-  // quaternions vs walking). Procedurally rotate arms down during idle,
-  // after animation evaluation each frame. Preallocated, no loop allocs.
-  const armNodes = root.getChildTransformNodes(true,
-    n => /:(Left|Right)(Arm|ForeArm)$/.test(n.name));
-  const qArm = Quaternion.RotationAxis(Vector3.Right(), 1.25);
-  const qFore = Quaternion.RotationAxis(Vector3.Right(), 0.75);
-  const scene = root.getScene();
-  const armObserver = scene.onAfterAnimationsObservable.add(() => {
-    if (!current || current !== groups.idle) return;
-    for (const n of armNodes) {
-      if (!n.rotationQuaternion) continue;
-      const q = /ForeArm$/.test(n.name) ? qFore : qArm;
-      n.rotationQuaternion = q.multiply(n.rotationQuaternion);
-    }
-  });
+  // quaternions vs walking) and procedural bone correction did not take
+  // effect in-browser. For player/Kasun (anims has run), idle = walking
+  // clip paused at its mid frame (arms hang down, legs together) plus a
+  // subtle breathing bob. Mohini ghost keeps her real idle clip.
+  const pausedIdle = !!(groups.walk && groups.run);
+  let current = null, currentName = null, fading = null;
+  let blendT = 1, blendDur = 0.25, bobT = 0, lastBob = 0;
+  function setWeight(g, w) { g.setWeightForAllAnimatables(w); }
+  function startPausedIdle() {
+    const g = groups.walk;
+    for (const o of Object.values(groups)) if (o !== g) o.stop();
+    fading = null; blendT = 1;
+    g.start(true); setWeight(g, 1);
+    g.goToFrame((g.from + g.to) / 2);
+    g.pause();
+  }
   return {
     root, meshes,
     /** Crossfade to logical animation. */
     play(name, { loop = true, speed = 1, blend = 0.25 } = {}) {
       const next = groups[name];
       if (!next) throw new Error(`Npc: unknown animation: ${name}`);
-      if (current === next) { next.speedRatio = speed; return; }
-      for (const g of Object.values(groups)) if (g !== next && g !== current) g.stop();
-      fading = current; current = next; blendT = 0; blendDur = Math.max(blend, 0.01);
+      if (name === "idle" && pausedIdle) {
+        if (currentName !== "idle") startPausedIdle();
+        current = groups.walk; currentName = "idle"; return;
+      }
+      if (currentName === name && current === next) {
+        next.speedRatio = speed; return;
+      }
+      for (const g of Object.values(groups)) {
+        if (g !== next && g !== current) g.stop();
+      }
+      fading = current && current !== next ? current : null;
+      current = next; currentName = name;
+      blendT = 0; blendDur = Math.max(blend, 0.01);
       next.speedRatio = speed; next.start(loop); setWeight(next, 0);
       if (!fading) { setWeight(next, 1); blendT = 1; }
     },
     /** Current logical animation name or null. */
-    current() {
-      for (const [k, g] of Object.entries(groups)) if (g === current) return k;
-      return null;
-    },
+    current() { return currentName; },
     /** Scale current clip speed (foot-slide matching). */
-    setSpeed(s) { if (current) current.speedRatio = s; },
-    /** Advance crossfade. */
+    setSpeed(s) {
+      if (current && currentName !== "idle") current.speedRatio = s;
+    },
+    /** Advance crossfade + idle breathing bob. */
     update(dt) {
+      bobT += dt;
+      const bob = currentName === "idle" && pausedIdle
+        ? Math.sin(bobT * 1.7) * 0.012 : 0;
+      root.position.y += bob - lastBob; lastBob = bob;
       if (blendT >= 1 || !current) return;
       blendT = Math.min(1, blendT + dt / blendDur);
       setWeight(current, blendT);
@@ -55,7 +66,6 @@ export function createNpc({ root, meshes, animationGroups, anims }) {
     },
     /** Dispose groups and meshes. */
     dispose() {
-      scene.onAfterAnimationsObservable.remove(armObserver);
       for (const g of Object.values(groups)) g.dispose();
       for (const m of meshes) m.dispose();
     },
