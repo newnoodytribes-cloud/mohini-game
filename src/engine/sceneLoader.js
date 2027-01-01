@@ -25,7 +25,7 @@ export async function loadNpcModel(scene, shadows, file, heightM = 1.7) {
   const bb = root.getHierarchyBoundingVectors(true), h = bb.max.y - bb.min.y;
   if (h > 0.1) { const s = heightM / h; root.scaling.setAll(s);
     root.position.y = -bb.min.y * s; }
-  r.meshes.forEach(m=>{m.isVisible=true;m.alwaysSelectAsActiveMesh=true;if(m.material){if(m.material.emissiveColor)m.material.emissiveColor.set(0.04,0.04,0.045);}shadows.addShadowCaster(m);});
+  r.meshes.forEach(m=>{m.isVisible=true;m.alwaysSelectAsActiveMesh=true;if(m.material){if(m.material.emissiveColor)m.material.emissiveColor.set(0.012,0.012,0.014);}shadows.addShadowCaster(m);});
   r.animationGroups.forEach(a => a.stop());
   return { root, meshes: r.meshes, animationGroups: r.animationGroups };
 }

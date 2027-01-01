@@ -39,11 +39,6 @@ const post = createPost({ scene, camera: player.camera, enabled: location.search
 scene.activeCamera = player.camera;
 const torch = createTorch(scene, player);
 const { lampLights } = buildWorld(scene, shadows);
-if (location.search.includes("debug")) { // bright test cube at spawn
-  import("@babylonjs/core").then(({MeshBuilder,StandardMaterial,Color3})=>{
-    const cube=MeshBuilder.CreateBox("testCube",{size:1},scene);
-    cube.position.set(1.5,1,13); const cm=new StandardMaterial("testCubeMat",scene);
-    cm.emissiveColor=new Color3(1,0,0); cm.disableLighting=true; cube.material=cm; }); }
 
 const flags = createFlags();
 const emitter = createEmitter();
@@ -68,7 +63,7 @@ const npcReady = Promise.all([
   createKasun(scene, shadows).catch(e => { console.error(e); return null; }),
   createMohini(scene, shadows).catch(e => { console.error(e); return null; }),
 ]).then(([k, m]) => { kasun = k; mohini = m;
-  if (k && !menu.started) k.spawn(1.6, 12.2, Math.PI); // menu backdrop
+  if (k && !menu.started) k.spawn(1.4, 15.2, Math.PI); // menu backdrop
   kasunBrain = k ? createKasunBrain({ kasun: k, navgrid: createNavGrid({ obstacles: HOUSE_OBSTACLES }) }) : null;
   return [k, m]; });
 const choice = createChoice(document.body);

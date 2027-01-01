@@ -13,7 +13,7 @@ export async function createMohini(scene, shadows) {
     npc,
     /** Fade in at x,z facing ry. */
     reveal(x, z, ry = 0) {
-      npc.root.position.x = x; npc.root.position.z = z; npc.root.rotation.y = ry;
+      npc.root.position.x = x; npc.root.position.z = z; npc.root.rotation.y = ry + Math.PI; // GLB forward -z
       npc.root.setEnabled(true); alpha = 0; targetAlpha = 1; applyAlpha();
       npc.play("idle", { blend: 0.01 });
     },
@@ -40,7 +40,7 @@ export async function createMohini(scene, shadows) {
         if (resolveWalk) { resolveWalk(); resolveWalk = null; } return; }
       const step = Math.min(dist, 0.8 * dt);
       p.x += dx / dist * step; p.z += dz / dist * step;
-      npc.root.rotation.y = Math.atan2(dx, dz);
+      npc.root.rotation.y = Math.atan2(dx, dz) + Math.PI;
     },
     /** Dispose. */
     dispose() { npc.dispose(); },

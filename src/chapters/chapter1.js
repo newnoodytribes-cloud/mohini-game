@@ -3,7 +3,7 @@ import { TRIGGERS, KASUN_SPAWN, KASUN_MARKER_1 } from "../config/world.js";
  * ctx = { flags, dialogue, runner, kasun, mohini, choice, possession, effects } */
 export async function runChapter1(ctx) {
   const { flags, dialogue, runner, kasun, mohini, choice } = ctx;
-  if (kasun && !flags.get("ch1_kasun_joined")) { kasun.spawn(1.6, 12.2, Math.PI); flags.set("ch1_kasun_joined", true); }
+  if (kasun && !flags.get("ch1_kasun_joined")) { kasun.spawn(1.4, 15.2, Math.PI); flags.set("ch1_kasun_joined", true); }
   if (!flags.get("ch1_bus_intro_done")) {
     await dialogue.playLine("ch1_bus_01");
     await dialogue.playLine("ch1_bus_02");
