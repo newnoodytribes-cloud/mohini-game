@@ -2,8 +2,8 @@
  * options = [{id, label}] labels already localized by caller. */
 export function createChoice(container) {
   const style = document.createElement("style");
-  style.textContent = `.tld-choice{position:fixed;left:0;right:0;bottom:18%;
-    display:none;flex-direction:column;align-items:center;gap:10px;z-index:30;
+  style.textContent = `.tld-choice{position:fixed;left:0;right:0;bottom:16%;pointer-events:auto;
+    display:none;flex-direction:column;align-items:center;gap:10px;z-index:90;
     font-family:"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif}
     .tld-choice button{pointer-events:auto;min-width:min(420px,84vw);padding:13px 18px;
     font-size:17px;color:#f2ead8;background:rgba(8,12,20,.82);border:1px solid #8a6d3b;
@@ -24,14 +24,15 @@ export function createChoice(container) {
         options.forEach((opt, i) => {
           const b = document.createElement("button");
           b.textContent = `${i + 1}. ${opt.label}`;
-          b.addEventListener("click", () => done(opt.id));
+          b.addEventListener("click", e => { e.stopPropagation(); done(opt.id); });
+          b.addEventListener("touchend", e => { e.preventDefault(); e.stopPropagation(); done(opt.id); }, { passive: false });
           root.appendChild(b);
         });
         const kd = e => { const n = Number(e.key);
           if (n >= 1 && n <= options.length) done(options[n - 1].id); };
         addEventListener("keydown", kd);
         cleanup = () => removeEventListener("keydown", kd);
-        root.style.display = "flex";
+        document.exitPointerLock?.(); root.style.display = "flex";
         root.querySelector("button")?.focus();
       });
     },

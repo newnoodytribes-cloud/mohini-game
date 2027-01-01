@@ -17,7 +17,7 @@ export function createPlayer(scene, canvas, shadows) {
   const cam = new FreeCamera("cam", new Vector3(0, 3, 22), scene);
   cam.fov = 1.0; cam.minZ = 0.1; cam.maxZ = 400;
   const camPos = cam.position.clone();
-  let npc = null, baseY = 0, anim = "idle", speedNow = 0;
+  let npc = null, baseY = 0, anim = "idle", speedNow = 0, speedScale = 1;
   const ready = loadNpcModel(scene, shadows, "sahan-rigged.glb", 1.74)
     .then(model => {
       npc = createNpc({ ...model, anims: SAHAN_ANIMS });
@@ -90,7 +90,7 @@ export function createPlayer(scene, canvas, shadows) {
     },
     forward() { return new Vector3(Math.sin(facing), 0, Math.cos(facing)); },
     chest() { return new Vector3(pos.x, 1.42, pos.z); },
-    look,
+    look, setSpeedScale(v) { speedScale = Math.max(0.3, Math.min(1, v)); },
     idleUpdate(dt) { npc?.update(dt); placeCamera(false, dt); },
     update(dt, touchMove) {
       dt = Math.min(dt, 0.05);
@@ -104,7 +104,7 @@ export function createPlayer(scene, canvas, shadows) {
       const run = keys.ShiftLeft || keys.ShiftRight ||
         (touchMove && Math.hypot(touchMove.x, touchMove.y) > 0.92);
       const mv = moveVector(input, yaw);
-      const targetSpeed = mv.mag > 0.05 ? (run ? RUN_SPEED : WALK_SPEED) * mv.mag : 0;
+      const targetSpeed = mv.mag > 0.05 ? (run ? RUN_SPEED : WALK_SPEED) * speedScale * mv.mag : 0;
       speedNow += (targetSpeed - speedNow) * Math.min(1, dt * 10);
       if (mv.mag > 0.05) {
         pos.x = Math.max(-14, Math.min(14, pos.x + mv.x * speedNow * dt));

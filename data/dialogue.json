@@ -1,104 +1,144 @@
 {
-  "ch1_bus_01": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_bus_01",
-    "minDuration": 2.5,
-    "lang": {
-      "si": "අයියෝ, අන්තිම බස් එකත් ගිහින් වගේ බං.",
-      "en": "Oh no... looks like the last bus already left."
-    },
-    "setFlags": {}
+ "ch1_bus_01": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_bus_01",
+  "minDuration": 2.5,
+  "lang": {
+   "si": "අයියෝ, අන්තිම බස් එකත් ගිහින් වගේ බං.",
+   "en": "Oh no... looks like the last bus already left."
   },
-  "ch1_bus_02": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_bus_02",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "රබර් වත්ත පාරෙන් යමු. කිලෝමීටර් දෙකයි ගෙදරට.",
-      "en": "Let's take the rubber estate road. It's only two kilometres home."
-    },
-    "setFlags": {}
+  "setFlags": {}
+ },
+ "ch1_bus_02": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_bus_02",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "රබර් වත්ත පාරෙන් යමු. කිලෝමීටර් දෙකයි ගෙදරට.",
+   "en": "Let's take the rubber estate road. It's only two kilometres home."
   },
-  "ch1_road_01": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_road_01",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "මචං... උඹට ඇහුණද? කවුරුහරි අඬනවා වගේ.",
-      "en": "Machan... did you hear that? Sounds like someone crying."
-    },
-    "setFlags": {
-      "ch1_heard_cry": true
-    }
+  "setFlags": {}
+ },
+ "ch1_road_01": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_road_01",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං... උඹට ඇහුණද? කවුරුහරි අඬනවා වගේ.",
+   "en": "Machan... did you hear that? Sounds like someone crying."
   },
-  "ch1_road_02": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_road_02",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "මචං, මම ඉස්සරහින් යන්නම්. උඹ මගේ පස්සෙන් වරෙන්, පාරෙන් පිට යන්න එපා.",
-      "en": "Machan, I'll walk ahead. Stay behind me, don't leave the road."
-    },
-    "setFlags": {}
-  },
-  "ch1_mohini_ask": {
-    "speaker": "mohini",
-    "audio": "voice_ch1_mohini_ask",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "පුතා… පොඩ්ඩක් උදව් කරනවද? මේ දරුවා ටිකක් අල්ලගන්නවද?",
-      "en": "Putha... will you help me a little? Will you hold this baby for a moment?"
-    },
-    "setFlags": {}
-  },
-  "ch1_kasun_warn": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_kasun_warn",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "මචං එපා බං… මේ වෙලාවේ මේ පාරේ කවුරුත් නෑ. යමු.",
-      "en": "Machan, don't... nobody walks this road at this hour. Let's go."
-    },
-    "setFlags": {}
-  },
-  "ch1_choice_help": {
-    "speaker": "mohini",
-    "audio": "voice_ch1_choice_help",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "බොහොම ස්තූතියි පුතා… දරුවා පරිස්සමෙන්.",
-      "en": "Thank you, putha... hold the baby carefully."
-    },
-    "setFlags": {}
-  },
-  "ch1_choice_refuse": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_choice_refuse",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "හරි, යමු ඉක්මනට. ආපහු හැරිලා බලන්න එපා.",
-      "en": "Okay, let's go quickly. Don't look back."
-    },
-    "setFlags": {}
-  },
-  "ch1_choice_question": {
-    "speaker": "mohini",
-    "audio": "voice_ch1_choice_question",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "මම… මම ගෙදර යන ගමන් පුතා. දරුවා අඬනවා, ඒකයි.",
-      "en": "I... I'm on my way home, putha. The baby is crying, that's all."
-    },
-    "setFlags": {}
-  },
-  "ch1_end": {
-    "speaker": "kasun",
-    "audio": "voice_ch1_end",
-    "minDuration": 3.0,
-    "lang": {
-      "si": "මචං… උඹේ අත සීතලයි බං. මොකද වුණේ?",
-      "en": "Machan... your hand is cold. What happened?"
-    },
-    "setFlags": {}
+  "setFlags": {
+   "ch1_heard_cry": true
   }
+ },
+ "ch1_road_02": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_road_02",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං, මම ඉස්සරහින් යන්නම්. උඹ මගේ පස්සෙන් වරෙන්, පාරෙන් පිට යන්න එපා.",
+   "en": "Machan, I'll walk ahead. Stay behind me, don't leave the road."
+  },
+  "setFlags": {}
+ },
+ "ch1_mohini_ask": {
+  "speaker": "mohini",
+  "audio": "voice_ch1_mohini_ask",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "පුතා… පොඩ්ඩක් උදව් කරනවද? මේ දරුවා ටිකක් අල්ලගන්නවද?",
+   "en": "Putha... will you help me a little? Will you hold this baby for a moment?"
+  },
+  "setFlags": {}
+ },
+ "ch1_kasun_warn": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_kasun_warn",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං එපා බං… මේ වෙලාවේ මේ පාරේ කවුරුත් නෑ. යමු.",
+   "en": "Machan, don't... nobody walks this road at this hour. Let's go."
+  },
+  "setFlags": {}
+ },
+ "ch1_choice_help": {
+  "speaker": "mohini",
+  "audio": "voice_ch1_choice_help",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "බොහොම ස්තූතියි පුතා… දරුවා පරිස්සමෙන්.",
+   "en": "Thank you, putha... hold the baby carefully."
+  },
+  "setFlags": {}
+ },
+ "ch1_choice_refuse": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_choice_refuse",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "හරි, යමු ඉක්මනට. ආපහු හැරිලා බලන්න එපා.",
+   "en": "Okay, let's go quickly. Don't look back."
+  },
+  "setFlags": {}
+ },
+ "ch1_choice_question": {
+  "speaker": "mohini",
+  "audio": "voice_ch1_choice_question",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මම… මම ගෙදර යන ගමන් පුතා. දරුවා අඬනවා, ඒකයි.",
+   "en": "I... I'm on my way home, putha. The baby is crying, that's all."
+  },
+  "setFlags": {}
+ },
+ "ch1_end": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_end",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං… උඹේ අත සීතලයි බං. මොකද වුණේ?",
+   "en": "Machan... your hand is cold. What happened?"
+  },
+  "setFlags": {}
+ },
+ "ch1_lore_01": {
+  "speaker": "mohini",
+  "audio": "voice_ch1_lore_01",
+  "minDuration": 3.5,
+  "lang": {
+   "si": "මේ පාරේ කවුරුත් මගේ නම කියන්නේ නෑ පුතා… ගමේ පොතෙත් නෑ.",
+   "en": "No one on this road says my name, putha... it is not in the village book either."
+  },
+  "setFlags": {}
+ },
+ "ch1_lore_02": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_lore_02",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං… ඒක අමුතුයි බං. දරුවා ගන්නවද, යනවද?",
+   "en": "Machan... that is strange. Take the baby, or go?"
+  },
+  "setFlags": {}
+ },
+ "ch1_help_after": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_help_after",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං දරුවා බරයිද? උඹ හෙමින් යන්නේ… අඬන සද්දෙත් වැඩියි.",
+   "en": "Is the baby heavy? You are walking slowly... and the crying is getting louder."
+  },
+  "setFlags": {}
+ },
+ "ch1_refuse_after": {
+  "speaker": "mohini",
+  "audio": "voice_ch1_refuse_after",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "පුතා… දරුවා අඬනවා ඇහෙන්නේ නැද්ද? ආපහු හැරෙන්න එපා කිව්වේ කවුද?",
+   "en": "Putha... can you not hear the baby crying? Who told you not to look back?"
+  },
+  "setFlags": {}
+ }
 }

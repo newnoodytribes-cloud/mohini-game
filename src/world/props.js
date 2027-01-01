@@ -63,6 +63,42 @@ export function buildProps(scene,M,mat,shadows){
   loadGlbAt("dewa-kannaluwa-game.glb",-4.5,1.15,7.5,0.55,0.85);
   loadGlbAt("copper-bell-game.glb",-3.9,0.55,6.6,0.3,0.5);
   loadGlbAt("copper-bell-game.glb",-5.1,0.55,8.4,-0.4,0.42);
+
+  // Village props (Poly Haven CC0, Blender GLB): barrels, brass pots, dead trunks.
+  for(const [x,z,r] of [[5.6,8,0.4],[-5.8,-2,1.2],[5.7,-16,2.1],[-5.6,-28,0.8],[5.8,-40,1.6]])
+    loadGlbAt("barrel_01.glb",x,0,z,r,0.95);
+  for(const [x,z,r] of [[-4.2,5.8,0],[4.9,-6,1],[-5.0,-18,2],[5.1,-32,0.5]])
+    loadGlbAt("brass_pot_01.glb",x,0,z,r,0.55);
+  for(const [x,z,r,h] of [[-7.5,-10,0.7,4.5],[7.8,-24,2.2,5.2],[-8,-44,1.4,4.8],[7.6,4,3,4.2]])
+    loadGlbAt("dead_tree_trunk.glb",x,0,z,r,h);
+  // Bamboo fence both sides (procedural posts+rails, village rubber-estate edge).
+  for(let z=20;z>-66;z-=4)for(const sd of [-1,1]){
+    if(Math.abs(z-8)<4&&sd<0)continue; // shrine gap
+    for(let i=0;i<4;i++){const post=MeshBuilder.CreateCylinder("fencePost",{height:1.05,diameter:0.07},scene);
+      post.position.set(sd*5.9,0.52,z-i);post.material=M.wood;}
+    for(const hy of [0.45,0.85]){const rail=MeshBuilder.CreateCylinder("fenceRail",{height:4,diameter:0.05},scene);
+      rail.position.set(sd*5.9,hy,z-1.5);rail.rotation.x=Math.PI/2;rail.material=M.wood;}
+  }
+  // Village well (stone ring + posts + roof) right side.
+  const well=new TransformNode("well",scene);well.position.set(7.2,0,-20);
+  const ring=MeshBuilder.CreateCylinder("wellRing",{height:0.8,diameterTop:1.5,diameterBottom:1.65},scene);
+  ring.position.y=0.4;ring.material=M.concrete;ring.parent=well;
+  for(const px of [-0.8,0.8]){const post=MeshBuilder.CreateCylinder("wellPost",{height:2.1,diameter:0.1},scene);
+    post.position.set(px,1.05,0);post.material=M.wood;post.parent=well;}
+  const wroof=MeshBuilder.CreateBox("wellRoof",{width:2.2,height:0.08,depth:1.6},scene);
+  wroof.position.y=2.15;wroof.rotation.z=0.12;wroof.material=M.roof;wroof.parent=well;
+  // Hand cart left side: bed + 2 big wheels + handles.
+  const cart=new TransformNode("cart",scene);cart.position.set(-6.4,0,-34);cart.rotation.y=0.5;
+  const bed=MeshBuilder.CreateBox("cartBed",{width:1.5,height:0.12,depth:2.4},scene);
+  bed.position.y=0.85;bed.material=M.wood;bed.parent=cart;
+  for(const px of [-0.85,0.85]){const wheel=MeshBuilder.CreateCylinder("cartWheel",{height:0.09,diameter:1.15},scene);
+    wheel.position.set(px,0.58,0);wheel.rotation.z=Math.PI/2;wheel.material=M.trunk;wheel.parent=cart;}
+  for(const px of [-0.55,0.55]){const handle=MeshBuilder.CreateCylinder("cartHandle",{height:1.6,diameter:0.06},scene);
+    handle.position.set(px,0.65,1.8);handle.rotation.x=1.1;handle.material=M.wood;handle.parent=cart;}
+  // Fireflies / mist motes (skill: particles, pooled points, no extra light).
+  const ffMat=mat("firefly",[0,0,0]);ffMat.emissiveColor=new Color3(0.55,0.75,0.25);ffMat.disableLighting=true;ffMat.fogEnabled=false;
+  for(let i=0;i<70;i++){const ff=MeshBuilder.CreateSphere("firefly",{diameter:0.045,segments:4},scene);
+    ff.position.set((rnd()-0.5)*16,0.5+rnd()*2.2,20-rnd()*85);ff.material=ffMat;ff.isPickable=false;}
   const grassSpots=[];
   for(let z=22;z>-78;z-=2.2)for(const s of [-1,1]){
     if(rnd()<0.12)continue;

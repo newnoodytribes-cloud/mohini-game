@@ -78,6 +78,9 @@ const effects = {
   torchFlicker: () => { torchFlickerUntil = t + 2.5; },
   lampOut: () => { lampDead = 1; },
   bell: () => { torchFlickerUntil = t + 1.2; spatial.bellAt(mohini ? mohini.position() : [0, 1.5, -16]); },
+  babyCry: () => audio.play("baby_cry", { volume: 0.9 }),
+  sting: () => { audio.play("sting", { volume: 0.9 }); torchFlickerUntil = t + 2; },
+  drone: () => audio.play("drone", { bus: "music", volume: 0.5 }),
 };
 let paused = false;
 function startGame(mode) {
@@ -88,7 +91,7 @@ function startGame(mode) {
       if (loaded.flags.possession_value) possession.set(loaded.flags.possession_value); } }
   save.startAutosave();
   npcReady.then(([k, m]) =>
-      runChapter1({ flags, dialogue, runner, kasun: k, mohini: m, choice, possession, effects }))
+      runChapter1({ flags, dialogue, runner, kasun: k, mohini: m, choice, possession, effects, player }))
     .catch(e => { if (e.name !== "CancelledError") console.error(e); });
 }
 const menu = createMenu(document.body, { hasSave: save.has(), settings,

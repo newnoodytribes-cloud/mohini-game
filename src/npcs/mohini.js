@@ -15,7 +15,7 @@ export async function createMohini(scene, shadows) {
   const warm = new PointLight("mohiniWarm", new Vector3(0, 2, -16), scene);
   warm.diffuse = new Color3(1, 0.72, 0.42); warm.intensity = 0; warm.range = 9;
   let ghost = null, ghostLoading = null;
-  let form = "normal", alpha = 0, targetAlpha = 0, target = null, resolveWalk = null, t = 0;
+  let form = "normal", alpha = 0, targetAlpha = 0, target = null, resolveWalk = null, t = 0, mood = "gentle", cryShake = 0;
   const active = () => (form === "ghost" && ghost ? ghost : normal);
   function applyAlpha() { for (const m of active().meshes) m.visibility = alpha; }
   async function ensureGhost() {
@@ -49,6 +49,17 @@ export async function createMohini(scene, shadows) {
     walkTo(point) { target = point;
       if (form === "ghost" && ghost) ghost.play("walk", { speed: 0.6 });
       return new Promise(r => { resolveWalk = r; }); },
+    /** Mood: gentle | angry (red light, fast sway, baby shake). */
+    setMood(m) { mood = m; cryShake = m === "angry" ? 1 : 0.35; },
+    /** Baby cry shake 0..1. */ setCry(v) { cryShake = v; },
+    /** Brief ghost flicker at current spot, then back to normal. */
+    async flickerGhost(ms = 900) {
+      const [x, , z] = this.position(); const ry = active().root.rotation.y;
+      await this.revealGhost(x, z, ry); alpha = 1; applyAlpha();
+      await new Promise(r => setTimeout(r, ms));
+      form = "normal"; if (ghost) ghost.root.setEnabled(false);
+      place(x, z, ry); alpha = 1; applyAlpha();
+    },
     /** Fade out and disable. */
     vanish() { targetAlpha = 0; },
     /** Position [x,y,z]. */
@@ -67,11 +78,13 @@ export async function createMohini(scene, shadows) {
       // Warm light follows normal form only, ramps with fade.
       const p = a.root.position;
       warm.position.set(p.x, 2.0, p.z + 0.6);
-      warm.intensity = form === "normal" ? 7 * alpha : 0;
+      warm.diffuse = mood === "angry" ? new Color3(1, 0.25, 0.15) : new Color3(1, 0.72, 0.42);
+      warm.intensity = form === "normal" ? (mood === "angry" ? 10 : 7) * alpha : 0;
       if (form === "normal" && a.root.isEnabled()) {
         // Gentle sway, as if rocking the baby.
-        a.root.rotation.z = Math.sin(t * 1.1) * 0.022;
-        a.root.rotation.x = Math.sin(t * 0.55) * 0.012;
+        const sp = mood === "angry" ? 2.6 : 1.1;
+        a.root.rotation.z = Math.sin(t * sp) * 0.022 + Math.sin(t * 31) * 0.012 * cryShake;
+        a.root.rotation.x = Math.sin(t * sp * 0.5) * 0.012 + Math.sin(t * 27) * 0.008 * cryShake;
       }
       if (!target) return;
       const dx = target[0] - p.x, dz = target[1] - p.z;

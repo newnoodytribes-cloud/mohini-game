@@ -27,15 +27,46 @@ export async function runChapter1(ctx) {
     await dialogue.playLine("ch1_mohini_ask");
     await dialogue.playLine("ch1_kasun_warn");
     const si = dialogue.getLang() === "si";
-    const picked = await choice.ask([
+    const askChoice = (opts) => choice.ask(opts);
+    let picked = await askChoice([
       { id: "help", label: si ? "දරුවා අල්ලගන්නවා" : "Hold the baby" },
       { id: "refuse", label: si ? "බෑ කියලා යනවා" : "Refuse and walk away" },
       { id: "question", label: si ? "කවුද කියලා අහනවා" : "Ask who she is" },
     ]);
+    if (picked === "question") {
+      flags.set("ch1_asked_name", true);
+      await dialogue.playLine("ch1_choice_question");
+      await dialogue.playLine("ch1_lore_01");
+      ctx.effects?.bell?.();
+      await dialogue.playLine("ch1_lore_02");
+      picked = await askChoice([
+        { id: "help", label: si ? "දරුවා අල්ලගන්නවා" : "Hold the baby" },
+        { id: "refuse", label: si ? "බෑ කියලා යනවා" : "Refuse and walk away" },
+      ]);
+    }
     flags.set("ch1_mohini_choice", picked);
     await dialogue.playLine("ch1_choice_" + picked);
     if (ctx.possession) ctx.possession.applyChoice(picked, flags, ctx.effects);
-    mohini.vanish();
+    if (picked === "help") {
+      // Baby taken: weight slows Sahan, cry rises, warmth then horror.
+      ctx.player?.setSpeedScale?.(0.55);
+      mohini.setCry?.(0.8); ctx.effects?.babyCry?.();
+      await dialogue.playLine("ch1_help_after");
+      ctx.effects?.drone?.();
+      await mohini.flickerGhost?.(800); // smile flickers ghost, then normal
+      ctx.effects?.sting?.();
+      mohini.vanish();
+    } else {
+      // Refused: Mohini angry, ghost flicker + chase scare.
+      mohini.setMood?.("angry"); ctx.effects?.babyCry?.(); ctx.effects?.lampOut?.();
+      await dialogue.playLine("ch1_refuse_after");
+      await mohini.flickerGhost?.(1200);
+      ctx.effects?.sting?.();
+      const pp = ctx.player?.position?.() || [0, 0, -10];
+      mohini.setMood?.("angry");
+      await mohini.walkTo([pp[0], pp[2] + 2.5]); // glides after them, stops close
+      mohini.vanish();
+    }
     await dialogue.playLine("ch1_end");
     flags.set("ch1_done", true);
   }
