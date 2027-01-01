@@ -101,7 +101,7 @@ registerScares(director, { spatial,
   getPlayerPos: () => player.position(),
   flickerLamp: i => { lampFlickerIdx = i; lampFlickerUntil = t + 2; },
   apparition: () => { if (!mohini || flags.get("ch1_mohini_seen")) return;
-    const p = player.position(); mohini.reveal(p[0] + 2.5, p[2] - 13, 0);
+    const p = player.position(); mohini.revealGhost(p[0] + 2.5, p[2] - 13, 0);
     setTimeout(() => { if (!flags.get("ch1_mohini_seen")) mohini.vanish(); }, 2600); },
   doorCreak: () => {}, // door meshes not separate yet (houses.js) — sound carries it
 });
