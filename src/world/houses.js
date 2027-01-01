@@ -1,4 +1,4 @@
-import { MeshBuilder, TransformNode, PointLight, Vector3, Color3 } from "@babylonjs/core";
+import { MeshBuilder, TransformNode, Vector3, Color3 } from "@babylonjs/core";
 /** Village houses with warm windows. */ export function buildHouses(scene,M,mat,shadows){
   function house(x,z,ry,w=6,d=5,h=3){
     const g=new TransformNode("house",scene); g.position.set(x,0,z); g.rotation.y=ry;
@@ -12,8 +12,6 @@ import { MeshBuilder, TransformNode, PointLight, Vector3, Color3 } from "@babylo
     const win=MeshBuilder.CreateBox("win",{width:0.72,height:0.85,depth:0.06},scene);
     win.position.set(w/4,1.7,d/2+0.03); win.parent=g;
     const wm=mat("winGlow",[0.05,0.04,0.03]); wm.emissiveColor=new Color3(0.62,0.38,0.14); win.material=wm;
-    const lamp=new PointLight("houseLamp",new Vector3(w/4,1.7,d/2+0.7),scene);
-    lamp.parent=g; lamp.diffuse=new Color3(1,0.62,0.28); lamp.intensity=6; lamp.range=9;
     return g;
   }
   house(-11,-18,0.5); house(12,-34,-0.6); house(-13,-52,0.35,7,5.5,3.3);

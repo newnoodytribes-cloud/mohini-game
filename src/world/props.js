@@ -24,7 +24,7 @@ export function buildProps(scene,M,mat,shadows){
         else if(m.material){m.material.albedoColor=new Color3(0.45,0.65,0.5);
           m.material.emissiveColor=new Color3(0.03,0.07,0.04);
           m.material.roughness=1; m.material.metallic=0; m.material.backFaceCulling=false;}
-        if(m.material)m.material.maxSimultaneousLights=16;
+        
         m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
         m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true);
         shadows.addShadowCaster(m); });
@@ -41,7 +41,7 @@ export function buildProps(scene,M,mat,shadows){
       const mats=grassSpots.map(([x,z,sc,ry])=>Matrix.Compose(
         new Vector3(sc,sc,sc),Quaternion.RotationAxis(Vector3.Up(),ry),
         new Vector3(x+off.x*sc,0,z)));
-      if(m.material){m.material.maxSimultaneousLights=16;m.material.backFaceCulling=false;}
+      if(m.material){m.material.backFaceCulling=false;}
       m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
       m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true); });
   }).catch(e=>console.warn("grass",e));
@@ -69,8 +69,6 @@ export function buildProps(scene,M,mat,shadows){
   shRoof.position.y=2.25; shRoof.rotation.y=Math.PI/4; shRoof.material=M.roof; shRoof.parent=sh;
   const statue=MeshBuilder.CreateCylinder("statue",{height:0.62,diameterTop:0.16,diameterBottom:0.3,tessellation:8},scene);
   statue.position.y=1.3; statue.material=M.concrete; statue.parent=sh;
-  const shLight=new PointLight("shrineLight",new Vector3(-4.4,1.3,7.9),scene);
-  shLight.diffuse=new Color3(1,0.55,0.18); shLight.intensity=7; shLight.range=8;
   const lampLights=[];
   for(const [x,z] of [[-3.6,10],[3.6,-8],[-3.6,-26],[3.6,-44],[-3.6,-62]]){
     const pole=MeshBuilder.CreateCylinder("pole",{height:5.6,diameterTop:0.14,diameterBottom:0.22},scene);
@@ -82,8 +80,6 @@ export function buildProps(scene,M,mat,shadows){
     const bulb=MeshBuilder.CreateBox("bulb",{width:0.5,height:0.06,depth:0.24},scene);
     bulb.position.set(x-Math.sign(x)*1.3,5.49,z);
     const bm=mat("bulb",[0.2,0.12,0.03]); bm.emissiveColor=new Color3(1.3,0.68,0.24); bulb.material=bm;
-    const pl=new PointLight("street",bulb.position.clone(),scene);
-    pl.diffuse=new Color3(1,0.58,0.20); pl.intensity=26; pl.range=24; lampLights.push(pl);
   }
   const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:5},scene);
   moonDisc.position.set(-38,42,-95);

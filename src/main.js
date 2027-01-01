@@ -39,6 +39,11 @@ const post = createPost({ scene, camera: player.camera, enabled: location.search
 scene.activeCamera = player.camera;
 const torch = createTorch(scene, player);
 const { lampLights } = buildWorld(scene, shadows);
+if (location.search.includes("debug")) { // bright test cube at spawn
+  import("@babylonjs/core").then(({MeshBuilder,StandardMaterial,Color3})=>{
+    const cube=MeshBuilder.CreateBox("testCube",{size:1},scene);
+    cube.position.set(1.5,1,13); const cm=new StandardMaterial("testCubeMat",scene);
+    cm.emissiveColor=new Color3(1,0,0); cm.disableLighting=true; cube.material=cm; }); }
 
 const flags = createFlags();
 const emitter = createEmitter();

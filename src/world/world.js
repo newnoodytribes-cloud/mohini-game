@@ -6,15 +6,14 @@ import { buildProps } from "./props.js";
 export function buildWorld(scene,shadows){
   function mat(name,rgb,rough=0.95){const m=new StandardMaterial(name,scene);
     m.diffuseColor=new Color3(...rgb); m.specularColor=new Color3(0,0,0);
-    m.roughness=rough; m.maxSimultaneousLights=16; m.ambientColor=new Color3(0.5,0.55,0.6); return m;}
+    m.roughness=rough; m.ambientColor=new Color3(0.5,0.55,0.6); return m;}
 scene.ambientColor=new Color3(0.35,0.42,0.55);
   function pbr(name,folder,file,u=8,v=8){const m=new StandardMaterial(name,scene);
     const base=`textures/${folder}/${file}`;
     m.diffuseTexture=new Texture(`${base}_diff_1k.jpg`,scene);
-    m.bumpTexture=new Texture(`${base}_nor_gl_1k.jpg`,scene);
-    m.specularColor=new Color3(0,0,0); m.maxSimultaneousLights=16;
+    m.specularColor=new Color3(0,0,0);
     m.ambientColor=new Color3(0.5,0.55,0.6); m.backFaceCulling=false;
-    for(const t of [m.diffuseTexture,m.bumpTexture]){t.uScale=u;t.vScale=v;}
+    for(const t of [m.diffuseTexture]){t.uScale=u;t.vScale=v;}
     return m;}
   const M={road:pbr("road","asphalt_02","asphalt_02",2,60),
     dirt:pbr("dirt","brown_mud_leaves_01","brown_mud_leaves_01",2,60),
@@ -24,7 +23,7 @@ scene.ambientColor=new Color3(0.35,0.42,0.55);
     roof:pbr("roof","clay_roof_tiles","clay_roof_tiles",4,3),
     wood:pbr("wood","dark_wooden_planks","dark_wooden_planks",2,2),
     concrete:mat("concrete",[0.45,0.45,0.46]), metal:mat("metal",[0.16,0.17,0.19],0.6)};
-  M.road.diffuseColor=new Color3(1.9,1.95,2.05); M.grass.diffuseColor=new Color3(1.5,1.75,1.35); M.dirt.diffuseColor=new Color3(2.0,1.75,1.35); M.wall.diffuseColor=new Color3(1.6,1.5,1.3); M.roof.diffuseColor=new Color3(1.5,1.3,1.15); M.wood.diffuseColor=new Color3(1.6,1.45,1.25);
+  M.road.emissiveColor=new Color3(0.05,0.055,0.06); M.grass.emissiveColor=new Color3(0.03,0.06,0.03); M.dirt.emissiveColor=new Color3(0.06,0.045,0.03);
   buildRoad(scene,M); buildHouses(scene,M,mat,shadows);
   const lampLights=buildProps(scene,M,mat,shadows);
   return {lampLights};
