@@ -65,6 +65,7 @@ export async function runChapter1(ctx) {
       await mohini.flickerGhost?.(800); // smile flickers ghost, then normal
       ctx.effects?.sting?.();
       mohini.vanish();
+      await dialogue.playLine("ch1_end"); // cold hand (take branch only)
     } else {
       // Refused: Mohini angry, ghost flicker + chase scare.
       mohini.setMood?.("gentle"); mohini.setCry?.(0.6); ctx.effects?.babyCry?.(); ctx.effects?.silence?.();
@@ -75,11 +76,21 @@ export async function runChapter1(ctx) {
       mohini.vanish();
       await new Promise(r => setTimeout(r, 1800));
       ctx.effects?.babyCry?.(); // cry follows them
+      // Bundle reappears roadside ahead of them (refuse branch only).
+      ctx.effects?.bundleAt?.(pp[0] + 2.2, pp[2] - 7);
+      await dialogue.playLine("ch1_refuse_bundle");
       mohini.reveal(pp[0] + 1.5, pp[2] + 6, Math.PI); // closer than before, behind
       await new Promise(r => setTimeout(r, 2400));
       mohini.vanish();
+      await dialogue.playLine("ch1_refuse_end");
     }
-    await dialogue.playLine("ch1_end");
+    // Chapter end: walk 40m on, bus lights + cry from empty bus, title card.
+    flags.set("ch1_walk_to_bus", true);
+    await runner.waitTravelled(40);
+    ctx.effects?.babyCry?.();
+    await dialogue.playLine("ch1_chapter_end");
+    await ctx.effects?.chapterEnd?.();
     flags.set("ch1_done", true);
+    ctx.effects?.saveNow?.();
   }
 }

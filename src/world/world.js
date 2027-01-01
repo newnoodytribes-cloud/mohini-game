@@ -26,6 +26,5 @@ scene.ambientColor=new Color3(0.02,0.04,0.045); // Claude
   M.road.diffuseColor=new Color3(0.62,0.66,0.74); M.grass.diffuseColor=new Color3(0.28,0.50,0.50); M.dirt.diffuseColor=new Color3(0.62,0.50,0.34); M.trunk.diffuseColor=new Color3(0.4,0.32,0.24); M.wall.diffuseColor=new Color3(0.55,0.5,0.42); M.roof.diffuseColor=new Color3(0.45,0.3,0.24); M.wood.diffuseColor=new Color3(0.45,0.34,0.24);
   M.road.emissiveColor=new Color3(0.008,0.009,0.011); M.grass.emissiveColor=new Color3(0.004,0.009,0.004); M.dirt.emissiveColor=new Color3(0.009,0.007,0.004);
   buildRoad(scene,M); buildHouses(scene,M,mat,shadows);
-  const lampLights=buildProps(scene,M,mat,shadows);
-  return {lampLights};
+  return buildProps(scene,M,mat,shadows); // {lampLights,busLights}
 }

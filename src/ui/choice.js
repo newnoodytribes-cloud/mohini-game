@@ -2,11 +2,13 @@
  * options = [{id, label}] labels already localized by caller. */
 export function createChoice(container) {
   const style = document.createElement("style");
-  style.textContent = `.tld-choice{position:fixed;left:0;right:0;bottom:16%;pointer-events:auto;
-    display:none;flex-direction:column;align-items:center;gap:10px;z-index:90;
+  style.textContent = `.tld-choice{position:fixed;left:0;right:0;bottom:0;pointer-events:auto;
+    display:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;
+    gap:10px;z-index:90;padding:64px 14px 18px;
+    background:linear-gradient(to bottom,rgba(3,5,10,0),rgba(3,5,10,.88) 55%);
     font-family:"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif}
-    .tld-choice button{pointer-events:auto;min-width:min(420px,84vw);padding:13px 18px;
-    font-size:17px;color:#f2ead8;background:rgba(8,12,20,.82);border:1px solid #8a6d3b;
+    .tld-choice button{pointer-events:auto;min-width:min(300px,84vw);padding:12px 16px;
+    font-size:16px;color:#f2ead8;background:rgba(8,12,20,.88);border:1px solid #8a6d3b;
     border-radius:8px;cursor:pointer;text-align:left}
     .tld-choice button:hover,.tld-choice button:focus{background:rgba(60,40,14,.92)}`;
   document.head.appendChild(style);

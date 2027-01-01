@@ -47,6 +47,18 @@ export function createBeatRunner({ flags, getPlayerPosition, pollMs = 120 }) {
         return () => clearInterval(id);
       });
     },
+    /** Resolve after player travels >= metres from current pos (XZ). */
+    waitTravelled(metres) {
+      let last = getPlayerPosition(), travelled = 0;
+      return cancellable(done => {
+        const id = setInterval(() => {
+          const p = getPlayerPosition();
+          travelled += Math.hypot(p[0] - last[0], p[2] - last[2]); last = p;
+          if (travelled >= metres) { clearInterval(id); done(); }
+        }, pollMs);
+        return () => clearInterval(id);
+      });
+    },
     /** Run beats sequentially. */
     async run(beats, ctx) { for (const beat of beats) await beat(ctx); },
     /** Cancel all pending waits. */

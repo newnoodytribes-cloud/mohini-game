@@ -91,6 +91,13 @@ export function createPlayer(scene, canvas, shadows) {
     forward() { return new Vector3(Math.sin(facing), 0, Math.cos(facing)); },
     chest() { return new Vector3(pos.x, 1.42, pos.z); },
     look, setSpeedScale(v) { speedScale = Math.max(0.3, Math.min(1, v)); },
+    /** Reset to spawn + snap camera above ground (menu backdrop / new game). */
+    resetSpawn() { pos.set(0, 0, 16); yaw = Math.PI; pitch = 0.28; facing = Math.PI;
+      speedNow = 0; speedScale = 1;
+      if (npc) { npc.root.position.set(pos.x, baseY, pos.z);
+        npc.root.rotationQuaternion = null; npc.root.rotation.y = facing; }
+      placeCamera(true); },
+    snapCamera() { placeCamera(true); },
     idleUpdate(dt) { npc?.update(dt); placeCamera(false, dt); },
     update(dt, touchMove) {
       dt = Math.min(dt, 0.05);

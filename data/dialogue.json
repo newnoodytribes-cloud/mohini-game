@@ -160,5 +160,35 @@
    "en": "Machan... you are holding an empty cloth. But it is heavy, and the crying still comes from it."
   },
   "setFlags": {}
+ },
+ "ch1_refuse_bundle": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_refuse_bundle",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං… අර රෙදි කෑල්ල ආයෙත් පාර අයිනේ. අපි ඒක දාලා ආවේ නේද බං?",
+   "en": "Machan... that cloth bundle is by the road again. We left it behind, didn't we?"
+  },
+  "setFlags": {}
+ },
+ "ch1_refuse_end": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_refuse_end",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "ඇඬිල්ල තාම අපේ පස්සෙන් එනවා බං… බස් එකේ එළිය පේනවා, ඉක්මනට යමු.",
+   "en": "The crying is still following us... there's the bus light, let's hurry."
+  },
+  "setFlags": {}
+ },
+ "ch1_chapter_end": {
+  "speaker": "narrator",
+  "audio": "voice_ch1_chapter_end",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "බස් එකේ ඇතුළෙන් දරුවෙක් අඬන සද්දේ ඇහුණා. බස් එක හිස්.",
+   "en": "A baby cried from inside the bus. The bus was empty."
+  },
+  "setFlags": {}
  }
 }

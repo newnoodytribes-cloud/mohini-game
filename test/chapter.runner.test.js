@@ -31,3 +31,10 @@ test("dispose rejects pending wait with CancelledError", async () => {
   r.dispose();
   await check;
 });
+test("waitTravelled resolves after distance", async () => {
+  let pos = [0, 0, 0];
+  const r = createBeatRunner({ flags: createFlags(), getPlayerPosition: () => pos, pollMs: 5 });
+  const p = r.waitTravelled(40);
+  pos = [0, 0, -25]; await new Promise(r2 => setTimeout(r2, 30));
+  pos = [0, 0, -45]; await p;
+});

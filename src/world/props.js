@@ -158,9 +158,9 @@ export function buildProps(scene,M,mat,shadows){
   const glowMat=new StandardMaterial("lampGlow",scene);
   glowMat.emissiveTexture=glowTex; glowMat.opacityTexture=glowTex;
   glowMat.disableLighting=true; glowMat.backFaceCulling=false;
-  glowMat.alpha=0.5; glowMat.alphaMode=Mesh.ALPHA_ADD; glowMat.fogEnabled=false;
+  glowMat.alpha=0.32; glowMat.disableDepthWrite=true; glowMat.alphaMode=Mesh.ALPHA_ADD; glowMat.fogEnabled=false;
   for(const [x,z] of [[-3.6,10],[3.6,-8],[-3.6,-26],[3.6,-44],[-3.6,-62],[3.9,11]]){
-    const sp=MeshBuilder.CreatePlane("lampGlowSprite",{size:x===3.9?1.6:2.4},scene);
+    const sp=MeshBuilder.CreatePlane("lampGlowSprite",{size:x===3.9?1.0:1.5},scene);
     sp.position.set(x===3.9?x:x-Math.sign(x)*1.3, x===3.9?2.3:5.45, z);
     sp.material=glowMat; sp.billboardMode=Mesh.BILLBOARDMODE_ALL; sp.isPickable=false; }
   const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:9,segments:24},scene);
@@ -202,14 +202,14 @@ export function buildProps(scene,M,mat,shadows){
   // Ground mist sheets (procedural, additive faint, fogEnabled false).
   const mistMat=new StandardMaterial("mist",scene);
   mistMat.emissiveTexture=glowTex;mistMat.opacityTexture=glowTex;mistMat.disableLighting=true;
-  mistMat.alpha=0.16;mistMat.alphaMode=Mesh.ALPHA_ADD;mistMat.backFaceCulling=false;mistMat.fogEnabled=false;
+  mistMat.alpha=0.07;mistMat.disableDepthWrite=true;mistMat.alphaMode=Mesh.ALPHA_ADD;mistMat.backFaceCulling=false;mistMat.fogEnabled=false;
   for(let z=14;z>-70;z-=9){const mist=MeshBuilder.CreateGround("mist",{width:15,height:7},scene);
     mist.position.set((rnd()-0.5)*3,0.35+rnd()*0.4,z);mist.material=mistMat;mist.isPickable=false;}
   // Warm amber light pools on ground under lamps/shrine/bus stop.
   const poolMat=new StandardMaterial("warmPool",scene);
   poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
-  poolMat.alpha=0.38; poolMat.alphaMode=Mesh.ALPHA_ADD;poolMat.backFaceCulling=false;poolMat.fogEnabled=false;
-  for(const [x,z,d] of [[-2.3,10,7],[2.3,-8,7],[-2.3,-26,7],[2.3,-44,7],[-2.3,-62,7],[3.9,11,6],[-4.7,7.5,4.5]]){
+  poolMat.alpha=0.15;poolMat.disableDepthWrite=true; poolMat.alphaMode=Mesh.ALPHA_ADD;poolMat.backFaceCulling=false;poolMat.fogEnabled=false;
+  for(const [x,z,d] of [[-2.3,10,4.5],[2.3,-8,4.5],[-2.3,-26,4.5],[2.3,-44,4.5],[-2.3,-62,4.5],[3.9,11,4],[-4.7,7.5,3]]){
     const pool=MeshBuilder.CreateGround("warmPool",{width:d,height:d},scene);
     pool.position.set(x,0.045,z);pool.material=poolMat;pool.isPickable=false;}
   // Stars.
@@ -217,5 +217,16 @@ export function buildProps(scene,M,mat,shadows){
   for(let i=0;i<220;i++){const st=MeshBuilder.CreateSphere("star",{diameter:0.14+rnd()*0.22,segments:4},scene);
     st.position.set((rnd()-0.5)*170,24+rnd()*62,-118-rnd()*25);
     st.material=starMat;st.isPickable=false;}
-  return lampLights;
+  // Bus headlights at road end, hidden until chapter-end beat.
+  const busLights=[];
+  for(const x of [-0.9,0.9]){
+    const hl=MeshBuilder.CreateSphere("busHeadlight",{diameter:0.42,segments:12},scene);
+    hl.position.set(x,1.05,-64); const hm=mat("busLight",[0,0,0]);
+    hm.emissiveColor=new Color3(1.4,1.15,0.7); hm.disableLighting=true; hm.fogEnabled=false;
+    hl.material=hm; hl.isPickable=false; hl.setEnabled(false); busLights.push(hl);
+    const gl=MeshBuilder.CreatePlane("busGlow",{size:3.2},scene);
+    gl.position.set(x,1.05,-63.8); gl.material=glowMat;
+    gl.billboardMode=Mesh.BILLBOARDMODE_ALL; gl.isPickable=false; gl.setEnabled(false); busLights.push(gl);
+  }
+  return { lampLights, busLights };
 }

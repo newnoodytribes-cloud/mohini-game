@@ -27,6 +27,7 @@ import { createTouchControls, isTouchDevice } from "./player/touch.js";
 import { createQuality } from "./engine/quality.js";
 import { createPost } from "./engine/post.js";
 import { createMenu, loadSettings, saveSettings } from "./ui/menu.js";
+import { MeshBuilder, StandardMaterial, Color3 } from "@babylonjs/core";
 
 const canvas = document.getElementById("c");
 const showError=m=>{let d=document.getElementById("err");if(!d){d=document.createElement("div");d.id="err";d.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;color:#ffb0a0;background:rgba(0,0,0,.75);font:12px monospace;padding:6px;max-width:90vw;white-space:pre-wrap";document.body.appendChild(d);}d.textContent="Error: "+m;};
@@ -38,7 +39,8 @@ const player = createPlayer(scene, canvas, shadows);
 const post = createPost({ scene, camera: player.camera, enabled: location.search.includes("post") });
 scene.activeCamera = player.camera;
 const torch = createTorch(scene, player);
-const { lampLights } = buildWorld(scene, shadows);
+const { lampLights, busLights } = buildWorld(scene, shadows);
+player.resetSpawn(); // menu backdrop camera snapped above ground
 
 const flags = createFlags();
 const emitter = createEmitter();
@@ -63,7 +65,9 @@ const npcReady = Promise.all([
   createKasun(scene, shadows).catch(e => { console.error(e); return null; }),
   createMohini(scene, shadows).catch(e => { console.error(e); return null; }),
 ]).then(([k, m]) => { kasun = k; mohini = m;
-  if (k && !menu.started) k.spawn(1.4, 15.2, Math.PI); // menu backdrop
+  if (k) { if (!menu.started) k.spawn(1.4, 15.2, Math.PI); // menu backdrop
+    k.follow(() => { const p = player.position(), f = player.forward();
+      return [p[0] - f.z * 1.5 - f.x * 0.8, p[2] + f.x * 1.5 - f.z * 0.8]; }); }
   kasunBrain = k ? createKasunBrain({ kasun: k, navgrid: createNavGrid({ obstacles: HOUSE_OBSTACLES }) }) : null;
   return [k, m]; });
 const choice = createChoice(document.body);
@@ -81,11 +85,33 @@ const effects = {
   babyCry: () => audio.play("baby_cry", { volume: 0.9 }),
   sting: () => { audio.duck?.("music", 0.15, 4); torchFlickerUntil = t + 1.2; }, // no stinger: insects/music fade (psychological)
   drone: () => audio.duck?.("music", 0.2, 6), silence: () => audio.duck?.("music", 0.1, 5),
+  bundleAt: (x, z) => { // white cloth bundle reappears roadside (refuse)
+    const b = MeshBuilder.CreateSphere("clothBundle", { diameter: 0.55, segments: 12 }, scene);
+    b.scaling.set(1, 0.72, 1.45); b.position.set(x, 0.22, z);
+    const m = new StandardMaterial("bundleMat", scene);
+    m.diffuseColor = new Color3(0.82, 0.80, 0.74); m.emissiveColor = new Color3(0.05, 0.05, 0.045);
+    b.material = m; b.isPickable = false;
+    setTimeout(() => b.dispose(), 30000); },
+  saveNow: () => save.save(),
+  chapterEnd: async () => { // bus lights on, cry, title card, save
+    busLights?.forEach(m => m.setEnabled(true));
+    audio.play("baby_cry", { volume: 0.85 });
+    const card = document.createElement("div");
+    card.style.cssText = "position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;" +
+      "align-items:center;justify-content:center;gap:12px;background:rgba(2,4,8,.82);color:#f2ead8;" +
+      "font-family:Georgia,'Noto Sans Sinhala',serif;text-align:center;transition:opacity 1.2s";
+    card.innerHTML = "<div style='font-size:15px;letter-spacing:.35em;color:#c9a86a'>12:21 AM</div>" +
+      "<div style='font-size:clamp(26px,6vw,46px);letter-spacing:.22em'>CHAPTER 1 END</div>" +
+      "<div style='font-size:17px;opacity:.85'>පළමු පරිච්ඡේදය අවසානයි · ඉදිරියට යන්න WASD</div>";
+    document.body.appendChild(card); save.save();
+    await new Promise(r => setTimeout(r, 4200));
+    card.style.opacity = "0"; setTimeout(() => card.remove(), 1300); },
 };
 let paused = false;
 function startGame(mode) {
   engine.resize();
-  if (mode === "new") save.clear();
+  if (mode === "new") { save.clear(); flags.fromJSON({}); player.resetSpawn();
+    kasun?.spawn(1.4, 15.2, Math.PI); }
   else { const loaded = save.apply();
     if (loaded) { player.setPosition(loaded.position);
       if (loaded.flags.possession_value) possession.set(loaded.flags.possession_value); } }
@@ -118,13 +144,7 @@ function updateFrame() {
   const dt = engine.getDeltaTime() / 1000; if (paused) return;
   if (!menu.started) { player.idleUpdate(dt); kasun?.update(dt); return; } t += dt;
   quality.update(dt); player.update(dt, touch.move); torch.update(); kasun?.update(dt); mohini?.update(dt);
-  brainT += dt;
-  if (kasunBrain && brainT > 0.5 && flags.get("ch1_kasun_at_marker") && !flags.get("ch1_mohini_choice")) {
-    brainT = 0; const mp2 = mohini ? mohini.position() : null;
-    kasunBrain.update({ playerPos: [player.position()[0], player.position()[2]],
-      threatPos: mp2 && flags.get("ch1_mohini_seen") ? [mp2[0], mp2[2]] : null,
-      trust: flags.get("kasun_trust") ?? 0 });
-  }
+  // Kasun companion follow() in kasun.update supersedes brain
   possession.updateCamera(dt, player.camera, 1.0); post.update(possession.value, quality.tier); spatial.syncListener(player.camera);
   const mp = mohini ? mohini.position() : null, pp = { x: player.position()[0], z: player.position()[2] };
   director.update(dt, { darkness: 0.85, possession: possession.value,
