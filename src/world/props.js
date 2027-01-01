@@ -1,0 +1,105 @@
+import { MeshBuilder, TransformNode, PointLight, Color3, Matrix, Quaternion, Vector3, SceneLoader } from "@babylonjs/core";
+import { loadProp } from "../engine/sceneLoader.js";
+/** Stylized trees by tsaryk (itch.io, LOD1 GLBs, thin-instanced,
+ * night-tinted) + Poly Haven CC0 grass, bus stop, shrine, lamps.
+ * Returns lamp lights (main.js flickers them, base intensity 26). */
+export function buildProps(scene,M,mat,shadows){
+  let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const treeSpots=[];
+  for(let z=24;z>-78;z-=5.2)for(const s of [-1,1]){
+    if(rnd()<0.15)continue;
+    treeSpots.push([s*(7.5+rnd()*4.5),z+rnd()*3,1.9+rnd()*1.1,rnd()*6.28]);
+    if(rnd()<0.55)treeSpots.push([s*(13+rnd()*6),z-2.4+rnd()*3,2.4+rnd()*1.3,rnd()*6.28]);
+  }
+  // tsaryk stylized trees are already 10-14m tall: scale ~0.75-1.15.
+  const treeFiles=["stylized_tree0.glb","stylized_tree2.glb","stylized_tree3.glb"];
+  treeFiles.forEach((file,fi)=>{
+    const spots=treeSpots.filter((_,i)=>i%3===fi);
+    SceneLoader.ImportMeshAsync("","models/",file,scene).then(r=>{
+      const mats=spots.map(([x,z,sc,ry])=>{const k=0.38+sc*0.22;
+        return Matrix.Compose(new Vector3(k,k*(0.92+rnd()*0.2),k),
+          Quaternion.RotationAxis(Vector3.Up(),ry),new Vector3(x,0.15,z));});
+      r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
+        if(/stem/i.test(m.name))m.material=M.trunk; // bark had no material
+        else if(m.material){m.material.albedoColor=new Color3(0.45,0.65,0.5);
+          m.material.emissiveColor=new Color3(0.03,0.07,0.04);
+          m.material.roughness=1; m.material.metallic=0; m.material.backFaceCulling=false;}
+        if(m.material)m.material.maxSimultaneousLights=16;
+        m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
+        m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true);
+        shadows.addShadowCaster(m); });
+    }).catch(e=>console.warn("tree",file,e));
+  });
+  const grassSpots=[];
+  for(let z=20;z>-70;z-=3.4)for(const s of [-1,1]){
+    if(rnd()<0.25)continue;
+    grassSpots.push([s*(4.7+rnd()*1.6),z+rnd()*2,0.8+rnd()*0.7,rnd()*6.28]);
+  }
+  SceneLoader.ImportMeshAsync("","models/","grass.glb",scene).then(r=>{
+    r.meshes.forEach(m=>{ if(!m.getTotalVertices())return;
+      const off=m.position.clone(); m.position.set(0,0,0);
+      const mats=grassSpots.map(([x,z,sc,ry])=>Matrix.Compose(
+        new Vector3(sc,sc,sc),Quaternion.RotationAxis(Vector3.Up(),ry),
+        new Vector3(x+off.x*sc,0,z)));
+      if(m.material){m.material.maxSimultaneousLights=16;m.material.backFaceCulling=false;}
+      m.isVisible=true; m.alwaysSelectAsActiveMesh=true;
+      m.thinInstanceAdd(mats); m.thinInstanceRefreshBoundingInfo(true); });
+  }).catch(e=>console.warn("grass",e));
+  const g=new TransformNode("busStop",scene); g.position.set(4.6,0,11); g.rotation.y=-Math.PI/2;
+  for(const px of [-1.7,1.7]){const post=MeshBuilder.CreateCylinder("post",{height:2.6,diameter:0.14},scene);
+    post.position.set(px,1.3,0); post.material=M.metal; post.parent=g; shadows.addShadowCaster(post);}
+  const roof=MeshBuilder.CreateBox("bsRoof",{width:4.2,height:0.1,depth:1.9},scene);
+  roof.position.y=2.65; roof.rotation.x=0.08; roof.material=M.roof; roof.parent=g; shadows.addShadowCaster(roof);
+  const back=MeshBuilder.CreateBox("bsBack",{width:4.0,height:1.5,depth:0.06},scene);
+  back.position.set(0,1.25,-0.85); back.material=M.wood; back.parent=g;
+  const bench=MeshBuilder.CreateBox("bench",{width:3.4,height:0.09,depth:0.45},scene);
+  bench.position.y=0.55; bench.material=M.wood; bench.parent=g;
+  const sign=MeshBuilder.CreateBox("sign",{width:0.7,height:0.95,depth:0.05},scene);
+  sign.position.set(2.4,1.7,0); sign.material=mat("sign",[0.10,0.22,0.45]); sign.parent=g;
+  const bsLight=new PointLight("busStopLight",new Vector3(3.9,2.3,11),scene);
+  bsLight.diffuse=new Color3(1,0.62,0.26); bsLight.intensity=14; bsLight.range=11;
+  const sh=new TransformNode("shrine",scene); sh.position.set(-4.7,0,7.5); sh.rotation.y=0.55;
+  [[1.6,0.18],[1.25,0.5],[0.95,0.82]].forEach(([w,y],i)=>{
+    const step=MeshBuilder.CreateBox("shStep"+i,{width:w,height:0.34,depth:w},scene);
+    step.position.y=y; step.material=M.shrineWhite; step.parent=sh; shadows.addShadowCaster(step);});
+  for(const [px,pz] of [[-0.36,-0.36],[0.36,-0.36],[-0.36,0.36],[0.36,0.36]]){
+    const pil=MeshBuilder.CreateCylinder("shPil",{height:0.9,diameter:0.1},scene);
+    pil.position.set(px,1.45,pz); pil.material=M.shrineWhite; pil.parent=sh;}
+  const shRoof=MeshBuilder.CreateCylinder("shRoof",{height:0.7,diameterTop:0.05,diameterBottom:1.5,tessellation:4},scene);
+  shRoof.position.y=2.25; shRoof.rotation.y=Math.PI/4; shRoof.material=M.roof; shRoof.parent=sh;
+  const statue=MeshBuilder.CreateCylinder("statue",{height:0.62,diameterTop:0.16,diameterBottom:0.3,tessellation:8},scene);
+  statue.position.y=1.3; statue.material=M.concrete; statue.parent=sh;
+  const shLight=new PointLight("shrineLight",new Vector3(-4.4,1.3,7.9),scene);
+  shLight.diffuse=new Color3(1,0.55,0.18); shLight.intensity=7; shLight.range=8;
+  const lampLights=[];
+  for(const [x,z] of [[-3.6,10],[3.6,-8],[-3.6,-26],[3.6,-44],[-3.6,-62]]){
+    const pole=MeshBuilder.CreateCylinder("pole",{height:5.6,diameterTop:0.14,diameterBottom:0.22},scene);
+    pole.position.set(x,2.8,z); pole.material=M.metal; shadows.addShadowCaster(pole);
+    const arm=MeshBuilder.CreateBox("arm",{width:1.4,height:0.1,depth:0.1},scene);
+    arm.position.set(x-Math.sign(x)*0.65,5.58,z); arm.material=M.metal;
+    const head=MeshBuilder.CreateBox("lampHead",{width:0.66,height:0.18,depth:0.32},scene);
+    head.position.set(x-Math.sign(x)*1.3,5.6,z); head.material=M.metal;
+    const bulb=MeshBuilder.CreateBox("bulb",{width:0.5,height:0.06,depth:0.24},scene);
+    bulb.position.set(x-Math.sign(x)*1.3,5.49,z);
+    const bm=mat("bulb",[0.2,0.12,0.03]); bm.emissiveColor=new Color3(1.3,0.68,0.24); bulb.material=bm;
+    const pl=new PointLight("street",bulb.position.clone(),scene);
+    pl.diffuse=new Color3(1,0.58,0.20); pl.intensity=26; pl.range=24; lampLights.push(pl);
+  }
+  const moonDisc=MeshBuilder.CreateSphere("moonDisc",{diameter:5},scene);
+  moonDisc.position.set(-38,42,-95);
+  const mm=mat("moonMat",[0,0,0]); mm.emissiveColor=new Color3(0.75,0.82,1); moonDisc.material=mm;
+  loadProp(scene,shadows,"painted_wooden_bench","painted_wooden_bench_1k.gltf",4.6,15.5,-Math.PI/2);
+  loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",-4.7,6.4,0,1.4);
+  loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",-8.2,-14.5,0,1.4);
+  for(const [x,z,r,s] of [[-5.2,-4,1,1.6],[5.4,-20,3,1.9],[-5.4,13,2,1.4],
+      [5.3,2,0.5,1.5],[-5.3,-34,2.4,1.8],[5.5,-48,1.2,1.6]])
+    loadProp(scene,shadows,"fern_02","fern_02_1k.gltf",x,z,r,s);
+  loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",-5.4,-30,0,1.2);
+  loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",5.6,-12,2,0.9);
+  loadProp(scene,shadows,"boulder_01","boulder_01_1k.gltf",-5.8,18,4,0.8);
+  for(const [x,z,r] of [[-5.6,-18,0.7],[5.7,-38,-0.5],[-5.5,-52,1.2]]){
+    const log=MeshBuilder.CreateCylinder("fallenLog",{height:3.2,diameter:0.42},scene);
+    log.position.set(x,0.21,z); log.rotation.z=Math.PI/2; log.rotation.y=r;
+    log.material=M.trunk; shadows.addShadowCaster(log);}
+  return lampLights;
+}
