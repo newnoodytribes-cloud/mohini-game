@@ -11,6 +11,12 @@ export async function runChapter1(ctx) {
   }
   await runner.waitOutBox(TRIGGERS.busStop);
   flags.set("ch1_road_started", true);
+  // Glimpse: Mohini far ahead in fog, gone when looked at (45m->2m pacing).
+  if (mohini && !flags.get("ch1_glimpse_done")) {
+    mohini.reveal(0, -34, 0); ctx.effects?.silence?.();
+    await new Promise(r => setTimeout(r, 2200)); mohini.vanish();
+    await dialogue.playLine("ch1_glimpse"); flags.set("ch1_glimpse_done", true);
+  }
   await runner.waitInBox(TRIGGERS.roadEnd);
   await dialogue.playLine("ch1_road_01");
   flags.set("ch1_road_reached", true);
@@ -49,8 +55,11 @@ export async function runChapter1(ctx) {
     if (ctx.possession) ctx.possession.applyChoice(picked, flags, ctx.effects);
     if (picked === "help") {
       // Baby taken: weight slows Sahan, cry rises, warmth then horror.
-      ctx.player?.setSpeedScale?.(0.55);
-      mohini.setCry?.(0.8); ctx.effects?.babyCry?.();
+      mohini.setCry?.(0); ctx.effects?.silence?.(); // cry stops the instant taken
+      await new Promise(r => setTimeout(r, 1600));
+      ctx.player?.setSpeedScale?.(0.55); // unnatural weight
+      ctx.effects?.babyCry?.(); // cry resumes from empty cloth
+      await dialogue.playLine("ch1_bundle");
       await dialogue.playLine("ch1_help_after");
       ctx.effects?.drone?.();
       await mohini.flickerGhost?.(800); // smile flickers ghost, then normal
@@ -58,13 +67,16 @@ export async function runChapter1(ctx) {
       mohini.vanish();
     } else {
       // Refused: Mohini angry, ghost flicker + chase scare.
-      mohini.setMood?.("angry"); ctx.effects?.babyCry?.(); ctx.effects?.lampOut?.();
+      mohini.setMood?.("gentle"); mohini.setCry?.(0.6); ctx.effects?.babyCry?.(); ctx.effects?.silence?.();
       await dialogue.playLine("ch1_refuse_after");
       await mohini.flickerGhost?.(1200);
       ctx.effects?.sting?.();
       const pp = ctx.player?.position?.() || [0, 0, -10];
-      mohini.setMood?.("angry");
-      await mohini.walkTo([pp[0], pp[2] + 2.5]); // glides after them, stops close
+      mohini.vanish();
+      await new Promise(r => setTimeout(r, 1800));
+      ctx.effects?.babyCry?.(); // cry follows them
+      mohini.reveal(pp[0] + 1.5, pp[2] + 6, Math.PI); // closer than before, behind
+      await new Promise(r => setTimeout(r, 2400));
       mohini.vanish();
     }
     await dialogue.playLine("ch1_end");

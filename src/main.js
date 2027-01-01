@@ -79,8 +79,8 @@ const effects = {
   lampOut: () => { lampDead = 1; },
   bell: () => { torchFlickerUntil = t + 1.2; spatial.bellAt(mohini ? mohini.position() : [0, 1.5, -16]); },
   babyCry: () => audio.play("baby_cry", { volume: 0.9 }),
-  sting: () => { audio.play("sting", { volume: 0.9 }); torchFlickerUntil = t + 2; },
-  drone: () => audio.play("drone", { bus: "music", volume: 0.5 }),
+  sting: () => { audio.duck?.("music", 0.15, 4); torchFlickerUntil = t + 1.2; }, // no stinger: insects/music fade (psychological)
+  drone: () => audio.duck?.("music", 0.2, 6), silence: () => audio.duck?.("music", 0.1, 5),
 };
 let paused = false;
 function startGame(mode) {

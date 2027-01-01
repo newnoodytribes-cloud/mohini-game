@@ -140,5 +140,25 @@
    "en": "Putha... can you not hear the baby crying? Who told you not to look back?"
   },
   "setFlags": {}
+ },
+ "ch1_glimpse": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_glimpse",
+  "minDuration": 2.5,
+  "lang": {
+   "si": "මචං… අර ඈත කවුද හිටියේ? දැන් නෑනේ.",
+   "en": "Machan... who was that far ahead? Gone now."
+  },
+  "setFlags": {}
+ },
+ "ch1_bundle": {
+  "speaker": "kasun",
+  "audio": "voice_ch1_bundle",
+  "minDuration": 3.0,
+  "lang": {
+   "si": "මචං… උඹ අල්ලගෙන ඉන්නේ හිස් රෙද්දක් බං. ඒත් බරයි, අඬන සද්දෙත් එනවා.",
+   "en": "Machan... you are holding an empty cloth. But it is heavy, and the crying still comes from it."
+  },
+  "setFlags": {}
  }
 }

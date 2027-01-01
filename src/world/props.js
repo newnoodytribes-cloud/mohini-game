@@ -200,6 +200,13 @@ export function buildProps(scene,M,mat,shadows){
   }
   loadProp(scene,shadows,"painted_wooden_bench","painted_wooden_bench_1k.gltf",-4.8,-6,Math.PI/2);
   loadProp(scene,shadows,"brass_diya_lantern","brass_diya_lantern_1k.gltf",4.7,-18,0,1.4);
+
+  // Ground mist sheets (procedural, additive faint, fogEnabled false).
+  const mistMat=new StandardMaterial("mist",scene);
+  mistMat.emissiveTexture=glowTex;mistMat.opacityTexture=glowTex;mistMat.disableLighting=true;
+  mistMat.alpha=0.16;mistMat.alphaMode=Mesh.ALPHA_ADD;mistMat.backFaceCulling=false;mistMat.fogEnabled=false;
+  for(let z=14;z>-70;z-=9){const mist=MeshBuilder.CreateGround("mist",{width:15,height:7},scene);
+    mist.position.set((rnd()-0.5)*3,0.35+rnd()*0.4,z);mist.material=mistMat;mist.isPickable=false;}
   // Warm amber light pools on ground under lamps/shrine/bus stop.
   const poolMat=new StandardMaterial("warmPool",scene);
   poolMat.emissiveTexture=glowTex;poolMat.opacityTexture=glowTex;poolMat.disableLighting=true;
